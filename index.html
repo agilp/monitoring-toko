@@ -574,6 +574,14 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 .rxempty{padding:22px;text-align:center;border-radius:16px;background:rgba(148,163,184,.12);color:var(--mute);font-weight:600}
 @media(max-width:860px){.rxkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.rxht{flex-wrap:wrap}.rxhp{white-space:normal}.rxk{flex-direction:column;align-items:flex-start;gap:8px}.rxs{padding:14px}.rxh{padding:16px}.rxk b{font-size:17px}.rxe{flex:1 1 calc(50% - 40px)}.rxo{display:none}}
+#boxes .box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 10px 22px -12px rgba(0,0,0,.55);min-height:104px;gap:2px}
+#boxes .box:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+#boxes .box::after{display:none}
+#boxes .box span{display:flex;align-items:center;gap:8px;opacity:1}
+#boxes .box span i{width:9px;height:9px;border-radius:50%;background:var(--ac);flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.1)}
+#boxes .box b{color:#fff;font-size:28px}
+#boxes .box small{opacity:.72}
+#boxes .box u{display:block;height:3px;border-radius:9px;background:var(--ac);margin-top:8px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -756,12 +764,12 @@ const mkey = t => { const d = new Date(t); return d.getUTCFullYear() + "-" + (d.
 
 /* ===== kotak status ===== */
 const BOX = [
-  { k: "b1", t: "Menunggu Pengiriman", a: "#2f5fc4", g: "linear-gradient(135deg,#1c3f94,#3b72e0)", live: true, f: o => o.sub === "Menunggu pengiriman" },
-  { k: "b2", t: "Menunggu Pengambilan", a: "#e0702f", g: "linear-gradient(135deg,#d9622b,#ffa56e)", live: true, f: o => o.sub === "Menunggu pengambilan" },
-  { k: "b3", t: "Sedang Transit", a: "#e3a600", g: "linear-gradient(135deg,#e0a200,#fbd23a)", tc: "#3b2a00", live: true, f: o => o.sub === "Sedang transit" },
-  { k: "b4", t: "Terkirim", a: "#6d4fd8", g: "linear-gradient(135deg,#5a3fc9,#8f7bf0)", f: o => o.sub === "Terkirim" },
-  { k: "b5", t: "Selesai", a: "#2f8fe8", g: "linear-gradient(135deg,#1f78d8,#6ab4ff)", f: o => o.status === "Selesai" },
-  { k: "b6", t: "Pengiriman Paket Gagal", a: "#e8695a", g: "linear-gradient(135deg,#e0503f,#ff9d8f)", f: o => o.creason === "Pengiriman paket gagal" }];
+  { k: "b1", c: "#4f5bd5", t: "Menunggu Pengiriman", a: "#2f5fc4", g: "linear-gradient(135deg,#1c3f94,#3b72e0)", live: true, f: o => o.sub === "Menunggu pengiriman" },
+  { k: "b2", c: "#e8772e", t: "Menunggu Pengambilan", a: "#e0702f", g: "linear-gradient(135deg,#d9622b,#ffa56e)", live: true, f: o => o.sub === "Menunggu pengambilan" },
+  { k: "b3", c: "#d69a0b", t: "Sedang Transit", a: "#e3a600", g: "linear-gradient(135deg,#e0a200,#fbd23a)", tc: "#3b2a00", live: true, f: o => o.sub === "Sedang transit" },
+  { k: "b4", c: "#16a3a0", t: "Terkirim", a: "#6d4fd8", g: "linear-gradient(135deg,#5a3fc9,#8f7bf0)", f: o => o.sub === "Terkirim" },
+  { k: "b5", c: "#2f9e5b", t: "Selesai", a: "#2f8fe8", g: "linear-gradient(135deg,#1f78d8,#6ab4ff)", f: o => o.status === "Selesai" },
+  { k: "b6", c: "#d94a63", t: "Pengiriman Paket Gagal", a: "#e8695a", g: "linear-gradient(135deg,#e0503f,#ff9d8f)", f: o => o.creason === "Pengiriman paket gagal" }];
 const BOXW = { k: "bw", t: "Menunggu Pengiriman dan Pengambilan", a: "#2f5fc4", live: true, f: o => BOX[0].f(o) || BOX[1].f(o) };
 const boxOf = o => BOX.find(x => x.f(o)) || BOX[4];
 const FS = ["Selesai", "Laporan Aplikasi", "Upload Bukti", "Barang Hilang", "Banding", "Konfirmasi Ekspedisi"];
@@ -853,7 +861,7 @@ function renderDash() {
   $("logos").innerHTML = logo("tt") + logo("tkp") + logo("sp");
   $("hc").innerHTML = chs.map(([n, re, lg]) => { const os = act.filter(o => re.test(o.ch)); const sr = n === "Shopee" && SHM && SHM.get(); if (sr && sr.length) { const ids = new Set(sr.filter(r => !/^Batal/.test(r.st)).map(r => r.id)); return `<div class="chp">${lg}<div><b>${n}</b><span>${fmt.format(ids.size)} pesanan, ${compact(sr.filter(r => !/^Batal/.test(r.st)).reduce((s, r) => s + r.sub, 0))}</span></div></div>`; } return `<div class="chp">${lg}<div><b>${n}</b><span>${os.length ? `${fmt.format(os.length)} pesanan, ${compact(os.reduce((s, o) => s + o.sales, 0))}` : "belum ada data"}</span></div></div>`; }).join("");
   $("boxes").innerHTML = BOX.map(b => { const l = boxOrders(b), val = l.reduce((a, o) => a + o.amount, 0);
-    return `<button type="button" class="box" style="--g:${b.g};--tc:${b.tc || "#fff"}" data-box="${b.k}"><span>${b.t}</span><b>${fmt.format(l.length)}</b><small>${rp(val)}${b.live ? "" : ", periode"}</small></button>`; }).join("");
+    return `<button type="button" class="box" style="--g:${b.g};--tc:${b.tc || "#fff"};--ac:${b.c}" data-box="${b.k}"><span><i></i>${b.t}</span><b>${fmt.format(l.length)}</b><small>${rp(val)}${b.live ? "" : ", periode"}</small><u></u></button>`; }).join("");
   renderSalesPanels();
 }
 
