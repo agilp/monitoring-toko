@@ -590,6 +590,36 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 .rsh>div::after{content:"";display:block;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--ac),rgba(255,255,255,.65));margin-top:auto;flex:none}
 .rsh>div small{opacity:.85;margin-bottom:10px}
 .rsh>div small{opacity:.72}
+
+/* Rekapitulasi colorful */
+.rxh{background:radial-gradient(120% 140% at 0% 0%,#4c1d95 0%,transparent 55%),radial-gradient(110% 120% at 100% 0%,#0e7490 0%,transparent 55%),radial-gradient(120% 140% at 60% 120%,#be185d 0%,transparent 60%),#0b1230}
+.rxk{background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 62%,#0a1a40),color-mix(in srgb,var(--ac) 24%,#0a1a40))!important;border:1px solid color-mix(in srgb,var(--ac) 70%,#fff)!important;box-shadow:0 12px 24px -14px var(--ac),inset 0 1px 0 rgba(255,255,255,.18)}
+.rxk .rxki{background:color-mix(in srgb,var(--ac) 80%,#fff)!important}
+.rxs{border-top:4px solid var(--ac);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 7%,var(--card)),var(--card) 160px)}
+.rxs .rxn{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#fff))!important}
+.rxsh h3{color:color-mix(in srgb,var(--ac) 70%,var(--ink))}
+.rxm{background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 62%,#0a1a40),color-mix(in srgb,var(--ac) 26%,#0a1a40))!important;border:1px solid color-mix(in srgb,var(--ac) 70%,#fff)!important;color:#fff;box-shadow:0 12px 24px -14px var(--ac),inset 0 1px 0 rgba(255,255,255,.18)}
+.rxm.on{outline:3px solid color-mix(in srgb,var(--ac) 60%,#fff);outline-offset:2px}
+.rxm:hover{box-shadow:0 14px 26px -12px var(--ac)}
+.rxmt{color:#fff!important}.rxmv{color:#fff!important}
+.rxmc span{background:rgba(255,255,255,.16)!important;color:#fff!important}.rxmc small{color:rgba(255,255,255,.75)!important}
+.rxd{background:color-mix(in srgb,var(--ac) 8%,var(--card));border-color:color-mix(in srgb,var(--ac) 40%,transparent)}
+.rxdh b{color:var(--ink)}.rxdh span{color:color-mix(in srgb,var(--ac) 80%,#000)}
+.rxpn{background:var(--ac)!important;color:#fff!important}
+.rxpb{background:color-mix(in srgb,var(--ac) 16%,#fff)}.rxpb i{background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#fff))!important}
+.rxg:not(.tot) .rxgh>b{color:var(--ink)}
+.rxg.tot{background:linear-gradient(135deg,#4c1d95,#0e7490 60%,#be185d)!important}
+.rxe{color:#fff;border-top:0!important}.rxe small,.rxe b{color:#fff!important}.rxe small{opacity:.85}
+.rxe.g{background:linear-gradient(150deg,#10b981,#065f46)}
+.rxe.n{background:linear-gradient(150deg,#6366f1,#3730a3)}
+.rxe.o{background:linear-gradient(150deg,#f59e0b,#b45309)}
+.rxe.a{background:linear-gradient(150deg,#8b5cf6,#5b21b6)}
+.rxe.r{background:linear-gradient(150deg,#ef4444,#991b1b)}
+.rxo{background:color-mix(in srgb,#8b5cf6 20%,var(--card));color:#8b5cf6}
+.rxb:nth-child(4n+1) .rxbd{background:linear-gradient(160deg,#f97316,#fdba74)}.rxb:nth-child(4n+2) .rxbd{background:linear-gradient(160deg,#ec4899,#f9a8d4)}.rxb:nth-child(4n+3) .rxbd{background:linear-gradient(160deg,#8b5cf6,#c4b5fd)}.rxb:nth-child(4n) .rxbd{background:linear-gradient(160deg,#06b6d4,#67e8f9)}
+.rxbd b,.rxbd small{color:#fff!important}
+.rxbc:nth-child(5n+1){--ac:#f97316}.rxbc:nth-child(5n+2){--ac:#ec4899}.rxbc:nth-child(5n+3){--ac:#8b5cf6}.rxbc:nth-child(5n+4){--ac:#06b6d4}.rxbc:nth-child(5n){--ac:#10b981}
+.rxbc{background:color-mix(in srgb,var(--ac,#f97316) 14%,var(--card))!important;border:1px solid color-mix(in srgb,var(--ac,#f97316) 45%,transparent)!important}
 </style>
 </head>
 <body>
@@ -1462,10 +1492,11 @@ function renderOx() {
 }
 function rkTab(head, rows, foot, ra) { const noc = head[0] === "No", cl = i => noc && i === 0 ? ' class="no"' : ["Produk", "Keterangan", "Tanggal", "Bulan", "Komponen"].includes(head[i]) || (!i && !noc) ? "" : ' class="n"'; return `<div class="rkw"><table class="rkt2"><thead><tr>${head.map((h, i) => `<th${cl(i)}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r, ri) => `<tr${ra && ra[ri] ? " " + ra[ri] : ""}>${r.map((c, i) => `<td${cl(i)}>${c}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${head.length}" style="text-align:center;color:var(--mute)">Belum ada data</td></tr>`}</tbody>${foot ? `<tfoot><tr>${foot.map((c, i) => `<td${cl(i)}>${c}</td>`).join("")}</tr></tfoot>` : ""}</table></div>`; }
 function rkLegX(items) { return `<div class="rkg">` + items.map(i => `<span>${rkDot(i.c)}${esc(i.l)}</span>`).join("") + "</div>"; }
+const RKPAL = ["#3b82f6","#10b981","#f59e0b","#ec4899","#8b5cf6","#06b6d4","#f97316","#84cc16","#ef4444","#14b8a6","#6366f1","#eab308"];
 function rkBarV(labels, vals) {
   const W = 640, H = 250, pl = 52, pr = 10, pt = 26, pb = 30, mx = Math.max(1, ...vals), sx = (W - pl - pr) / Math.max(1, labels.length), bw = Math.min(70, sx * .6);
   let g = ""; for (let i = 0; i <= 4; i++) { const v = mx * i / 4, y = pt + (H - pt - pb) * (1 - i / 4); g += `<line class="grid" x1="${pl}" x2="${W - pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke-dasharray="3 5"/><text class="ax" x="${pl - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${rkS(v)}</text>`; }
-  return `<svg class="lc rxbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Penjualan per bulan"><defs><linearGradient id="rxgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>${g}` + labels.map((l, i) => { const h = (H - pt - pb) * vals[i] / mx, x = pl + sx * i + (sx - bw) / 2, y = H - pb - h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 2).toFixed(1)}" rx="10" fill="url(#rxgr)" data-rkm="${l}" style="cursor:pointer">${rkTip(rkML(l), rp(vals[i]) + " (ketuk untuk rincian)")}</rect><text class="ax" x="${(x + bw / 2).toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" style="font-weight:800;font-size:13px;fill:var(--ink)">${rkS(vals[i])}</text><text class="ax" x="${(x + bw / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle" style="font-size:11px;font-weight:700">${rkML(l)}</text>`; }).join("") + "</svg>";
+  return `<svg class="lc rxbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Penjualan per bulan"><defs>${labels.map((l, i) => `<linearGradient id="rxgr${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${RKPAL[i % 12]}"/><stop offset="1" stop-color="color-mix(in srgb,${RKPAL[i % 12]} 55%,#0a1a40)"/></linearGradient>`).join("")}</defs>${g}` + labels.map((l, i) => { const h = (H - pt - pb) * vals[i] / mx, x = pl + sx * i + (sx - bw) / 2, y = H - pb - h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 2).toFixed(1)}" rx="10" fill="url(#rxgr${i})" data-rkm="${l}" style="cursor:pointer">${rkTip(rkML(l), rp(vals[i]) + " (ketuk untuk rincian)")}</rect><text class="ax" x="${(x + bw / 2).toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" style="font-weight:800;font-size:13px;fill:var(--ink)">${rkS(vals[i])}</text><text class="ax" x="${(x + bw / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle" style="font-size:11px;font-weight:700">${rkML(l)}</text>`; }).join("") + "</svg>";
 }
 function renderRekap() {
   const el = $("rk_main"); if (!el) return;
@@ -1484,11 +1515,11 @@ function renderRekap() {
   const sum = a => a.reduce((x, y) => x + y, 0), tS = sum(S), tH = sum(H), tF = sum(F), tPB = sum(PB), tMG = sum(MG), tBO = sum(BO), tMA = sum(MA);
   const RKF = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"], mF = k => RKF[+k.slice(5) - 1] + " " + k.slice(0, 4);
   const nS = sum(ks.map(k => G(k).n)), tQ = sum(ks.map(k => G(k).q)), neg = tMA < 0;
-  const kt = (ic, l, v, sub, cls) => `<div class="rxk ${cls || ""}"><span class="rxki">${rsSvg(ic, 20, "#fff")}</span><div><small>${l}</small><b>${v}</b><em>${sub}</em></div></div>`;
+  const kt = (ic, l, v, sub, cls) => `<div class="rxk ${cls || ""}" style="--ac:${{c1:"#3b82f6",c2:"#f59e0b",c3:"#ec4899",c4:"#10b981",c5:"#ef4444"}[cls]}"><span class="rxki">${rsSvg(ic, 20, "#fff")}</span><div><small>${l}</small><b>${v}</b><em>${sub}</em></div></div>`;
   const hero = `<div class="rxh"><div class="rxht"><div><h2>Rekapitulasi</h2><p>Mulai Nov 2026, sesuai orderan di menu Orderan</p></div><span class="rxhp">${ks.length ? mF(ks[0]) + (ks.length > 1 ? " - " + mF(ks[ks.length - 1]) : "") : "-"}</span></div><div class="rxkg">${kt("cart", "Penjualan", rp(tS), fmt.format(nS) + " pesanan, " + fmt.format(tQ) + " pcs", "c1")}${kt("coin", "Modal barang", rp(tH), rkPct(tH, tS) + " dari penjualan", "c2")}${kt("wal", "Biaya operasional", rp(tBO), rkPct(tBO, tS) + " dari penjualan", "c3")}${kt("ok", "Sisa akhir", rp(tMA), rkPct(tMA, tS) + " dari penjualan", neg ? "c5" : "c4")}</div></div>`;
-  const sec = (n, t, sub, body) => `<section class="rxs"><div class="rxsh"><span class="rxn">${n}</span><div><h3>${t}</h3><p>${sub}</p></div></div>${body}</section>`;
-  const tiles = ks.map(k => { const g = G(k); return `<button type="button" class="rxm${RKM === k ? " on" : ""}" data-rkm="${k}"><div class="rxmt"><b>${mF(k)}</b><i>${RKM === k ? "&#9662;" : "&#9656;"}</i></div><div class="rxmv">${rp(g.s)}</div><div class="rxmc"><span><small>Pesanan</small>${fmt.format(g.n)}</span><span><small>Pcs</small>${fmt.format(g.q)}</span><span><small>Rata-rata</small>${rkS(g.n ? g.s / g.n : 0)}</span></div></button>`; }).join("");
-  const det = RKM && ks.includes(RKM) ? (() => { const g = G(RKM), L = [...g.pr.entries()].sort((a, b) => b[1] - a[1]); return `<div class="rxd"><div class="rxdh"><b>Rincian barang ${mF(RKM)}</b><span>${L.length} produk</span><span>${fmt.format(g.q)} pcs</span><span>${rp(g.s)}</span></div>` + L.map(([p, v], i) => `<div class="rxp"><span class="rxpn">${i + 1}</span>${pfThumb(p, 40)}<div class="rxpt"><b>${esc(p)}</b><div class="rxpb"><i style="width:${Math.max(3, v * 100 / (g.s || 1)).toFixed(1)}%"></i></div></div><div class="rxpv"><b>${rp(v)}</b><small>${fmt.format(g.pq.get(p) || 0)} pcs &middot; ${rkPct(v, g.s)}</small></div></div>`).join("") + `</div>`; })() : "";
+  const sec = (n, t, sub, body) => `<section class="rxs" style="--ac:${["#3b82f6","#10b981","#f97316"][n - 1]}"><div class="rxsh"><span class="rxn">${n}</span><div><h3>${t}</h3><p>${sub}</p></div></div>${body}</section>`;
+  const tiles = ks.map(k => { const g = G(k); return `<button type="button" class="rxm${RKM === k ? " on" : ""}" data-rkm="${k}" style="--ac:${RKPAL[ks.indexOf(k) % 12]}"><div class="rxmt"><b>${mF(k)}</b><i>${RKM === k ? "&#9662;" : "&#9656;"}</i></div><div class="rxmv">${rp(g.s)}</div><div class="rxmc"><span><small>Pesanan</small>${fmt.format(g.n)}</span><span><small>Pcs</small>${fmt.format(g.q)}</span><span><small>Rata-rata</small>${rkS(g.n ? g.s / g.n : 0)}</span></div></button>`; }).join("");
+  const det = RKM && ks.includes(RKM) ? (() => { const g = G(RKM), L = [...g.pr.entries()].sort((a, b) => b[1] - a[1]); return `<div class="rxd" style="--ac:${RKPAL[ks.indexOf(RKM) % 12]}"><div class="rxdh"><b>Rincian barang ${mF(RKM)}</b><span>${L.length} produk</span><span>${fmt.format(g.q)} pcs</span><span>${rp(g.s)}</span></div>` + L.map(([p, v], i) => `<div class="rxp"><span class="rxpn">${i + 1}</span>${pfThumb(p, 40)}<div class="rxpt"><b>${esc(p)}</b><div class="rxpb"><i style="width:${Math.max(3, v * 100 / (g.s || 1)).toFixed(1)}%"></i></div></div><div class="rxpv"><b>${rp(v)}</b><small>${fmt.format(g.pq.get(p) || 0)} pcs &middot; ${rkPct(v, g.s)}</small></div></div>`).join("") + `</div>`; })() : "";
   const eq = (l, v, c) => `<div class="rxe ${c}"><small>${l}</small><b>${v}</b></div>`, op = o => `<span class="rxo">${o}</span>`;
   const mg = ks.map((k, i) => `<div class="rxg"><div class="rxgh"><b>${mF(k)}</b><span class="rxpill ${MA[i] < 0 ? "rkneg" : "rkpos"}">Sisa akhir ${rp(MA[i])} &middot; ${rkPct(MA[i], S[i])}</span></div><div class="rxeq">${eq("Cair (kolom F)", rp(F[i]), "g")}${op("+")}${eq("Belum cair (harga beli)", rp(PB[i]), "n")}${op("&minus;")}${eq("HPP", rp(H[i]), "o")}${op("&minus;")}${eq("Biaya operasional", rp(BO[i]), "o")}${op("=")}${eq("Sisa akhir", rp(MA[i]), MA[i] < 0 ? "r" : "a")}</div></div>`).join("");
   const mgT = `<div class="rxg tot"><div class="rxgh"><b>Total</b><span class="rxpill ${tMA < 0 ? "rkneg" : "rkpos"}">${rkPct(tMA, tS)} dari penjualan</span></div><div class="rxeq">${eq("Cair (kolom F)", rp(tF), "g")}${op("+")}${eq("Belum cair (harga beli)", rp(tPB), "n")}${op("&minus;")}${eq("HPP", rp(tH), "o")}${op("&minus;")}${eq("Biaya operasional", rp(tBO), "o")}${op("=")}${eq("Sisa akhir", rp(tMA), tMA < 0 ? "r" : "a")}</div></div>`;
