@@ -1394,10 +1394,10 @@ function renderResume() {
       [Math.abs(mC + gC + R.unk - R.cairId) < 1, "Modal + Margin = Cair di aplikasi", rpn(mC) + " + " + rpn(gC) + (R.unk ? " + " + rpn(R.unk) + " (belum terbaca)" : "") + " = " + rpn(R.cairId)],
       [Math.abs(R.wdId + R.saldoId - R.cairId) < 1, "Sudah withdraw + Masih di aplikasi = Cair", rpn(R.wdId) + " + " + rpn(R.saldoId) + " = " + rpn(R.cairId)],
       [Math.abs(R.selisih) < 1000, "Withdraw sama dengan transfer ke bank pusat", "Selisih " + rpn(R.selisih)],
-      [gS >= 0, "Margin yang ditarik tidak melebihi margin", "Ditarik " + rpn(mgT) + " dari margin " + rpn(gC)],
+      [gS >= -1, "Margin yang ditarik tidak melebihi margin", "Ditarik " + rpn(mgT) + " dari margin " + rpn(gC)],
       [mB <= R.beli + 1, "Modal kembali ke bank pusat tidak melebihi total pembelian", rpn(mB) + " dari pembelian " + rpn(R.beli)],
       [R.nUnk === 0, "Semua orderan cair ditemukan di data pesanan", R.nUnk ? fmt.format(R.nUnk) + " orderan tidak bisa dipisah modal/margin (unggah Excel pesanan terbaru)" : "Semua terbaca"],
-      [R.sisaMurni >= 0, "Sisa modal murni tidak minus", rpn(R.sisaMurni)]];
+      [R.sisaMurni >= -1, "Sisa modal murni tidak minus", rpn(R.sisaMurni)]];
     const bad = ck.filter(c => !c[0]).length, cell = v => `<td>${rpn(v)}</td>`;
     const row = (l, m, g, t, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td class="l">${l}</td>${cell(m)}${cell(g)}${cell(t)}</tr>`;
     return `<div class="card rsc" id="rs_sk"><div class="pft"><h3 style="margin:0">Skema Modal dan Margin</h3><span class="ckp ${bad ? "no" : "ok"}">${bad ? bad + " cek perlu dilihat" : "&#10003; Semua cek lolos"}</span></div>
