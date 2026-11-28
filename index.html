@@ -674,7 +674,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
   <div class="sec">Rincian Penjualan</div>
   <div class="dash" id="sgrp"></div>
  </div>
- <div id="v3" class="hide"><div class="sec">Orderan</div><div class="card"><div class="pft"><h3 style="margin:0">Daftar Orderan <em id="od_cnt" style="font-style:normal;font-size:12px;color:var(--mute);font-weight:600"></em></h3><div><button type="button" id="od_add" class="pbtn">+ Tambah baris</button> <button type="button" id="od_add5" class="pbtn gh">+ 5 baris</button></div></div><p class="pfn" style="margin:0 0 10px">Isi kolom ID Orderan (boleh 8 digit terakhir saja), kolom lainnya terisi otomatis dari data Excel. Baris tersimpan dan tersinkron ke tim.</p><div class="tw" style="max-height:none"><div id="od_tb"></div></div></div></div>
+ <div id="v3" class="hide"><div class="sec">Orderan</div><div class="card"><div class="pft"><h3 style="margin:0">Daftar Orderan <em id="od_cnt" style="font-style:normal;font-size:12px;color:var(--mute);font-weight:600"></em></h3><div><button type="button" id="od_add" class="pbtn">+ Tambah baris</button> <button type="button" id="od_paste" class="pbtn">Tempel banyak ID</button> <button type="button" id="od_add5" class="pbtn gh">+ 5 baris</button></div></div><p class="pfn" style="margin:0 0 10px">Isi kolom ID Orderan (boleh 8 digit terakhir saja), kolom lainnya terisi otomatis dari data Excel. Baris tersimpan dan tersinkron ke tim.</p><div class="tw" style="max-height:none"><div id="od_pp" class="hide" style="margin:10px 0"><textarea id="od_ta" rows="6" placeholder="Tempel ID orderan, satu per baris (atau dipisah spasi/koma)" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:10px;font:13px monospace"></textarea><div style="margin-top:6px"><button type="button" id="od_pok" class="pbtn">Masukkan ke tabel</button> <span id="od_pm" style="font-size:12px;color:var(--mute)"></span></div></div><div id="od_tb"></div></div></div></div>
  <div id="v4" class="hide"><div class="sec">Stok Barang</div><div class="card"><div class="pft"><h3 style="margin:0">Sisa Stok per Produk</h3></div><p class="pfn" style="margin:0 0 10px">Sisa stok = jumlah pembelian dikurangi jumlah orderan yang diisi di menu Orderan (pesanan dibatalkan tidak dihitung). Rata-rata beli = total nilai pembelian dibagi total jumlah beli. Rata-rata jual = pendapatan akhir (jumlah penyelesaian pembayaran dari Excel keuangan, sesuai ID orderan) dibagi jumlah barang yang sudah masuk laporan keuangan. Margin dihitung dari pesanan yang sudah masuk laporan keuangan; kolom ini terisi hanya untuk admin.</p><div class="tw" style="max-height:none"><div id="sk_tb"></div></div></div></div>
  <div id="v5" class="hide"><div class="sec">Pembelian</div>
  <div class="card prf"><h3 id="pfh">Tambah Catatan Produk</h3>
@@ -1267,6 +1267,15 @@ function renderOrderan() {
     return `<tr><td>${i + 1}</td><td><input type="text" inputmode="numeric" value="${esc(r.id)}" data-od="${esc(r.k)}" placeholder="ketik ID orderan" class="${r.id && !o ? "nf" : ""}${(DC.get(DK(r)) || 0) > 1 ? " odup" : ""}">${(DC.get(DK(r)) || 0) > 1 ? `<div class="dpb">&#9888; ID double ${DC.get(DK(r))}x (baris ${DR.get(DK(r)).join(", ")})</div>` : ""}</td>${cells}<td><button type="button" class="pfx d" data-odd="${esc(r.k)}">Hapus</button></td></tr>`; }).join("") : `<tr><td colspan="11" style="padding:18px;color:var(--mute)">Belum ada baris. Tekan "+ Tambah baris".</td></tr>`) + `</tbody></table>`;
 }
 const odNew = n => { for (let i = 0; i < n; i++) MARK["ord_" + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5)] = { row: { id: "", ts: Date.now() + i } }; saveMarks(); renderOrderan(); };
+if ($("od_paste")) {
+  $("od_paste").addEventListener("click", () => { $("od_pp").classList.toggle("hide"); $("od_ta").focus(); });
+  $("od_pok").addEventListener("click", () => {
+    const ids = [...new Set(($("od_ta").value.match(/\d{6,}/g) || []))]; if (!ids.length) { $("od_pm").textContent = "Tidak ada ID ditemukan."; return; }
+    const have = new Set(odRows().map(r => String(r.id).trim())), nw = ids.filter(x => !have.has(x));
+    const t0 = Date.now(); nw.slice().reverse().forEach((id, i) => { MARK["ord_" + (t0 + i).toString(36) + Math.random().toString(36).slice(2, 5)] = { row: { id, ts: t0 + i } }; });
+    saveMarks(); renderOrderan(); renderRekap(); $("od_ta").value = ""; $("od_pm").textContent = nw.length + " ID ditambahkan" + (ids.length - nw.length ? ", " + (ids.length - nw.length) + " sudah ada" : "") + ".";
+  });
+}
 if ($("od_add")) {
   $("od_add").addEventListener("click", () => odNew(1)); $("od_add5").addEventListener("click", () => odNew(5));
   $("od_tb").addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.od; if (!k || !MARK[k] || !MARK[k].row) return; MARK[k] = { row: { id: e.target.value.trim(), ts: MARK[k].row.ts } }; saveMarks(); e.target.blur(); renderOrderan(); });
