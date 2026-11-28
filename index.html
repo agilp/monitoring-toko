@@ -701,7 +701,6 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
  <div id="v9" class="hide"><div class="sec">Shopee</div><div id="shp"></div></div>
  <div id="v10" class="hide"><div class="sec">Rekapitulasi</div><div id="rk_main"></div></div>
 <div id="v8" class="hide"><div class="sec">Resume</div><div id="rs_main"></div>
-  <div class="card rsc" id="rs_pr" style="margin-top:12px"></div>
   <div class="card rsc" id="rs_tc" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Transfer dari Bank Pencairan ke Bank Pusat</h3></div><p class="pfn" style="margin:0 0 10px">Catat tiap transfer manual. Isi sekali, tersimpan dan terlihat di semua perangkat admin.</p>
    <div class="rsf"><label>Tanggal<input type="date" id="rs_d"></label><label>Dari bank pencairan<input type="text" id="rs_f" list="rs_fl" autocomplete="off" placeholder="mis. ********2185"><datalist id="rs_fl"></datalist></label><label>Ke bank pusat<input type="text" id="rs_t" list="rs_tl" autocomplete="off" placeholder="nama bank pusat"><datalist id="rs_tl"></datalist></label><label>Nilai (Rp)<input type="number" id="rs_n" min="0" inputmode="numeric" placeholder="0"></label><label>Catatan<input type="text" id="rs_c" placeholder="opsional" autocomplete="off"></label></div>
    <div class="pfb"><button type="button" id="rs_save" class="pbtn">Simpan</button><span id="rs_msg"></span></div><div id="rs_trf" style="margin-top:12px"></div></div>
@@ -1307,30 +1306,6 @@ function renderStok() {
     L.map((e, i) => row(`<div class="pfc">${pfThumb(e.p, 40)}<span>${esc(e.p)}</span></div>`, e, calc(e), i + 1)).join("") +
     `</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(T.bq)}</td><td>${fmt.format(T.oq)}</td><td>${sg(ct.sisa, v => fmt.format(v))}</td><td>${T.bq ? rp(ct.beli) : "-"}</td><td>${T.fq ? rp(ct.jual) : "-"}</td><td>${T.fq ? sg(ct.mu, rpn) : "-"}</td><td>${T.fq ? sg(ct.mp, v => v.toFixed(1).replace(".", ",") + "%") : "-"}</td><td>${T.fq ? sg(ct.tm, rpn) : "-"}</td></tr></tfoot></table>`;
 }
-/* ===== Resume: Rekap per Item Produk (pembelian + orderan), bisa diminimize ===== */
-var RPOPEN = false;
-function renderRekapProduk() {
-  const el = $("rs_pr"); if (!el) return;
-  const azK = t => String(t || "").normalize("NFKD").replace(/[^0-9A-Za-z]+/g, " ").trim().toLowerCase();
-  const P = new Map(), get = n => { let e = P.get(n); if (!e) { e = { p: n, bq: 0, bn: 0, oq: 0, on: 0, no: 0, cq: 0, cn: 0, bt: 0 }; P.set(n, e); } return e; };
-  pfRecs().forEach(r => { if (!r.p || r.s === "Dibatalkan") return; const e = get(r.p); e.bq += +r.q || 0; e.bn += +r.n || 0; });
-  const seen = new Set(), OM = []; odRows().forEach(r => { const o = odFind(r.id); if (o && !seen.has(o.id)) { seen.add(o.id); OM.push(o); } });
-  const FN = new Map(); if (ADMIN && FIN && FIN.dr) finRows().forEach(f => FN.set(f.id, (FN.get(f.id) || 0) + (+f.net || 0)));
-  OM.forEach(o => { const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(o.id);
-    its.forEach(it => { const e = get(skKey(it.name)); if (o.status === "Dibatalkan") { e.bt += it.qty || 0; return; }
-      e.oq += it.qty || 0; e.on += it.sales || 0; e.no++;
-      if (fin !== undefined) { e.cq += it.qty || 0; e.cn += tot ? fin * (it.sales || 0) / tot : fin / its.length; } }); });
-  const L = [...P.values()].sort((a, b) => azK(a.p).localeCompare(azK(b.p), "id", { numeric: true, sensitivity: "base" }) || a.p.localeCompare(b.p, "id"));
-  const T = { bq: 0, bn: 0, oq: 0, on: 0, cq: 0, cn: 0, sv: 0, hp: 0 };
-  const rows = L.map((e, i) => { const avg = e.bq ? e.bn / e.bq : 0, sisa = e.bq - e.oq, sv = sisa > 0 ? sisa * avg : 0, hp = e.oq * avg;
-    T.bq += e.bq; T.bn += e.bn; T.oq += e.oq; T.on += e.on; T.cq += e.cq; T.cn += e.cn; T.sv += sv; T.hp += hp;
-    const warn = !e.bq && e.oq ? ' <span class="stb no" title="Ada orderan tapi belum ada pembelian">Belum dibeli</span>' : sisa < 0 ? ' <span class="stb no" title="Orderan lebih banyak dari pembelian">Stok minus</span>' : "";
-    return `<tr><td>${i + 1}</td><td class="l"><div class="pfc">${pfThumb(e.p, 34)}<span>${esc(e.p)}${warn}</span></div></td><td>${fmt.format(e.bq)}</td><td>${e.bq ? rpn(e.bn) : "-"}</td><td>${e.bq ? rpn(avg) : "-"}</td><td>${fmt.format(e.oq)}</td><td>${e.oq ? rpn(e.on) : "-"}</td><td>${e.bq && e.oq ? rpn(hp) : "-"}</td><td>${e.cq ? fmt.format(e.cq) + " pcs<br><small>" + rpn(e.cn) + "</small>" : "-"}</td><td><span class="${sisa < 0 ? "neg" : ""}">${fmt.format(sisa)}</span></td><td>${sv ? rpn(sv) : "-"}</td></tr>`; }).join("");
-  const head = `<div class="pft" data-rpt style="cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;flex:1">Rekap per Item Produk</h3><span class="ckp" style="background:#eef2f6;color:#334155">${L.length} produk · beli ${rpn(T.bn)} · stok ${rpn(T.sv)}</span><span class="ckp" style="background:#eef2f6;color:#334155">${RPOPEN ? "Tutup ▴" : "Buka ▾"}</span></div>`;
-  if (!RPOPEN) { el.innerHTML = head; return; }
-  el.innerHTML = head + `<p class="pfn" style="margin:6px 0 10px">Pembelian dari menu Pembelian, orderan hanya dari ID di menu Orderan (yang dibatalkan tidak dihitung). Modal terjual = jumlah orderan × rata-rata beli. Nilai cair dari kolom F Excel keuangan.</p>` + (L.length ? `<div class="tw" style="max-height:520px"><table class="tb"><thead><tr><th>No</th><th>Produk</th><th>Beli (pcs)</th><th>Nilai Beli</th><th>Rata-rata Beli</th><th>Orderan (pcs)</th><th>Nilai Penjualan</th><th>Modal Terjual</th><th>Sudah Cair</th><th>Sisa Stok</th><th>Nilai Sisa Stok</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(T.bq)}</td><td>${rpn(T.bn)}</td><td></td><td>${fmt.format(T.oq)}</td><td>${rpn(T.on)}</td><td>${rpn(T.hp)}</td><td>${fmt.format(T.cq)} pcs<br><small>${rpn(T.cn)}</small></td><td>${fmt.format(T.bq - T.oq)}</td><td>${rpn(T.sv)}</td></tr></tfoot></table></div><p class="pfn" style="margin:8px 0 0">Cek cepat: Nilai Beli (${rpn(T.bn)}) seharusnya = Modal Terjual + Nilai Sisa Stok (${rpn(T.hp + T.sv)}). Beda ${rpn(T.bn - T.hp - T.sv)} berasal dari produk yang stoknya minus atau belum ada pembelian.</p>` : '<div class="empty">Belum ada data pembelian atau orderan.</div>');
-}
-document.addEventListener("click", e => { if (e.target.closest("[data-rpt]")) { RPOPEN = !RPOPEN; renderRekapProduk(); } });
 /* ===== Menu Resume (admin): ringkasan nilai dari pembelian sampai bank pusat ===== */
 const trRecs = () => Object.keys(MARK).filter(k => k.startsWith("trf_") && MARK[k].trf).map(k => Object.assign({ k }, MARK[k].trf)).sort((a, b) => (b.d || "").localeCompare(a.d || "") || b.ts - a.ts);
 const RSOPEN = new Set(); var CEKOPEN = false, RSX = null, RSI_OPEN = 0, CEKG = "";
@@ -1366,7 +1341,7 @@ function resumeData() {
   return R;
 }
 function renderResume() {
-  if (!$("rs_main")) return; renderRekapProduk();
+  if (!$("rs_main")) return;
   const R = resumeData(), mx = Math.max(1, R.beli, R.stok, R.kirim, R.kirimed, R.selesai, R.cairId, R.wdId, R.saldoId, R.trf);
   const na = R.fin ? null : "Belum ada data keuangan";
   const rows = [
