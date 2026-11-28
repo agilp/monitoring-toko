@@ -1410,12 +1410,12 @@ function renderResume() {
   const ok0 = Math.abs(gap) < 1000, mxA = Math.max(1, kas, R.stok, pr.k[1], pr.t[1], pr.s[1], pr.l[1], pr.r[1]);
   const ck = (c, ic, lab, sub, val, o) => { o = o || {}; return `<div class="ckr" style="--c:${c}"${o.g ? ` data-cg="${o.g}"` : ""}${o.saldo ? ' data-saldo="1"' : ""}><span class="ci">${rsSvg(ic, 20)}</span><div class="cm"><b>${lab}</b><small>${sub}</small><i><u style="width:${Math.max(2, Math.min(100, val / mxA * 100)).toFixed(1)}%"></u></i></div><div class="cv">${rpn(val)}${o.n !== undefined ? `<em>${fmt.format(o.n)} orderan${o.g ? " › lihat" : ""}</em>` : o.saldo ? "<em>ketuk untuk ubah ✎</em>" : ""}</div></div>`; };
   const mm = (() => {
-    const wr = R.wr, mC = R.modCair, gC = R.margCair, wM = mC * wr, wG = gC * wr, sM = mC - wM, sG = gC - wG, gB = R.margBank, mB = R.trf - gB, mgT = mgRecs().reduce((a, r) => a + (+r.n || 0), 0), gS = gC - mgT, f = R.fin;
+    const wr = R.wr, mC = R.modCair, gC = R.margCair, wM = mC * wr, wG = gC * wr, sM = mC - wM, sG = gC - wG, gB = R.margBank, mB = R.trf - gB, mgT = mgRecs().reduce((a, r) => a + (+r.n || 0), 0), bo = oxRecs().filter(x => x.m >= "2026-11").reduce((a, x) => a + (+x.n || 0), 0), gS = gC - bo - mgT, f = R.fin;
     const ckl = [
       [Math.abs(mC + gC + R.unk - R.cairId) < 1, "Modal + Margin = Cair di aplikasi", rpn(mC) + " + " + rpn(gC) + (R.unk ? " + " + rpn(R.unk) + " (belum terbaca)" : "") + " = " + rpn(R.cairId)],
       [Math.abs(R.wdId + R.saldoId - R.cairId) < 1, "Sudah withdraw + Masih di aplikasi = Cair", rpn(R.wdId) + " + " + rpn(R.saldoId) + " = " + rpn(R.cairId)],
       [Math.abs(R.selisih) < 1000, "Withdraw sama dengan transfer ke bank pusat", "Selisih " + rpn(R.selisih)],
-      [gS >= -1, "Margin yang ditarik tidak melebihi margin", "Ditarik " + rpn(mgT) + " dari margin " + rpn(gC)],
+      [gS >= -1, "Biaya operasional + penarikan tidak melebihi margin", "Biaya " + rpn(bo) + " + ditarik " + rpn(mgT) + " dari margin " + rpn(gC)],
       [mB <= R.beli + 1, "Modal kembali ke bank pusat tidak melebihi total pembelian", rpn(mB) + " dari pembelian " + rpn(R.beli)],
       [R.nUnk === 0, "Semua orderan cair ditemukan di data pesanan", R.nUnk ? fmt.format(R.nUnk) + " orderan tidak bisa dipisah modal/margin (unggah Excel pesanan terbaru)" : "Semua terbaca"],
       [R.sisaMurni >= -1, "Sisa modal tidak minus", rpn(R.sisaMurni)],
@@ -1435,8 +1435,9 @@ function renderResume() {
         ${r("Sisa modal", R.sisaMurni, { t: 1, h: "modal − pembelian + modal kembali" })}</div>
       <div class="mmbox" style="--ac:#f472b6"><h4><span>&#9679;</span>Margin</h4>
         ${r("Margin dari orderan cair", gC, { h: R.nMC + " orderan di menu Orderan" })}
+        ${r("Biaya operasional", -bo, { h: fmt.format(oxRecs().filter(x => x.m >= "2026-11").length) + " catatan biaya sejak Nov 2026" })}
         ${r("Sudah ditarik", -mgT, { h: fmt.format(mgRecs().length) + " penarikan tercatat" })}
-        ${r("Sisa margin", gS, { t: 1, h: "margin − penarikan" })}
+        ${r("Sisa margin", gS, { t: 1, h: "margin − biaya − penarikan" })}
         <button type="button" class="mmbtn" data-mmf="1">${MMF ? "Tutup catatan penarikan &#9652;" : "+ Catat penarikan margin"}</button></div>
     </div>
     <div class="${MMF ? "" : "hide"} mmform"><div id="mm_form_slot"></div></div>
@@ -1629,8 +1630,8 @@ function renderRekap() {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ry]"); if (b) { RKY = b.dataset.ry; renderRekap(); return; }
   const mm = e.target.closest("[data-rkm]"); if (mm) { RKM = RKM === mm.dataset.rkm ? "" : mm.dataset.rkm; renderRekap(); return; }
-  if (e.target.closest("#oxr_s")) { const d = $("oxr_d").value, t = $("oxr_t").value.trim(), n = Math.round(+$("oxr_n").value || 0); if (!d) { $("oxr_msg").textContent = "Isi tanggal dulu."; return; } if (!n) { $("oxr_msg").textContent = "Isi nilai dulu."; return; } MARK["opx_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = { opx: { d, m: d.slice(0, 7), t, n, ts: Date.now() } }; saveMarks(); renderOx(); renderRekap(); $("oxr_n").value = ""; $("oxr_t").value = ""; $("oxr_msg").textContent = "Tersimpan."; return; }
-  const d = e.target.closest("[data-oxd]"); if (d && confirm("Hapus catatan biaya ini?")) { MARK[d.dataset.oxd] = { opx: null, del: 1 }; saveMarks(); renderOx(); renderRekap(); }
+  if (e.target.closest("#oxr_s")) { const d = $("oxr_d").value, t = $("oxr_t").value.trim(), n = Math.round(+$("oxr_n").value || 0); if (!d) { $("oxr_msg").textContent = "Isi tanggal dulu."; return; } if (!n) { $("oxr_msg").textContent = "Isi nilai dulu."; return; } MARK["opx_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = { opx: { d, m: d.slice(0, 7), t, n, ts: Date.now() } }; saveMarks(); renderOx(); renderRekap(); renderResume(); $("oxr_n").value = ""; $("oxr_t").value = ""; $("oxr_msg").textContent = "Tersimpan."; return; }
+  const d = e.target.closest("[data-oxd]"); if (d && confirm("Hapus catatan biaya ini?")) { MARK[d.dataset.oxd] = { opx: null, del: 1 }; saveMarks(); renderOx(); renderRekap(); renderResume(); }
 });
 
 function renderAll() { renderHead(); if (!$("v10").classList.contains("hide")) renderRekap(); renderStok(); renderResume(); renderOrderan(); renderProduk(); renderDash(); renderList(); renderGroups(); renderKLogos(); renderImgs(); renderFin(); if (SHM && !$("v9").classList.contains("hide")) SHM.render(); if (SHEET) renderSheet(); }
