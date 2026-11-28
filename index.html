@@ -1410,8 +1410,7 @@ function renderResume() {
   ${cek}
   ${skema}
   <div id="rs_mgslot"></div>
-  <div class="card rsc"><div class="pft"><h3 style="margin:0">Tabel Resume</h3></div><table class="rst"><tbody>${tr}</tbody></table></div>
-  <div class="card rsc" id="rs_bank" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Bank Pencairan</h3></div><p class="pfn" style="margin:0 0 8px">Porsi withdraw orderan di menu Orderan per rekening bank tujuan (dibagi proporsional dari riwayat penarikan Excel keuangan).</p>${kemana}</div>`;
+  <div class="card rsc"><div class="pft"><h3 style="margin:0">Tabel Resume</h3></div><table class="rst"><tbody>${tr}</tbody></table></div>`;
   const tl = trRecs(), uq = f => [...new Set(tl.map(r => r[f]).filter(Boolean))];
   $("rs_fl").innerHTML = [...new Set([...R.acc.keys(), ...uq("f")])].map(x => `<option value="${esc(x)}">`).join(""); $("rs_tl").innerHTML = uq("t").map(x => `<option value="${esc(x)}">`).join("");
   if (!window.RSMG) window.RSMG = $("rs_mg"); if (window.RSMG && $("rs_mgslot")) $("rs_mgslot").replaceWith(window.RSMG);
