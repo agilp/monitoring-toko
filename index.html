@@ -620,6 +620,26 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 .rxbd b,.rxbd small{color:#fff!important}
 .rxbc:nth-child(5n+1){--ac:#f97316}.rxbc:nth-child(5n+2){--ac:#ec4899}.rxbc:nth-child(5n+3){--ac:#8b5cf6}.rxbc:nth-child(5n+4){--ac:#06b6d4}.rxbc:nth-child(5n){--ac:#10b981}
 .rxbc{background:color-mix(in srgb,var(--ac,#f97316) 14%,var(--card))!important;border:1px solid color-mix(in srgb,var(--ac,#f97316) 45%,transparent)!important}
+
+/* Dashboard: lipat panel + tombol lompat cepat */
+#v1 .pn>h3{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+#v1 .pn>h3::after{content:"\25BE";flex:none;margin-left:6px;font-size:13px;color:var(--mute);transition:transform .2s}
+#v1 .pn.cl>h3{border-bottom-color:transparent;margin-bottom:0;padding-bottom:0}
+#v1 .pn.cl>h3::after{transform:rotate(-90deg)}
+#v1 .pn.cl>:not(h3){display:none!important}
+#v1 .pn>h3 em{flex:0 1 auto!important;min-width:0;text-align:right;line-height:1.3}
+#v1 .pn>h3{flex-wrap:nowrap}
+#v1 .pn>h3>span:not(.tn),#v1 .pn>h3>b{min-width:0}
+#jmpf{position:fixed;right:14px;bottom:16px;z-index:60;display:none;flex-direction:column;align-items:flex-end;gap:8px}
+#jmpf.on{display:flex}
+#jmpb{border:0;border-radius:999px;padding:12px 18px;font:800 13px Inter,Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#8b5cf6,#3b82f6 55%,#06b6d4);box-shadow:0 10px 26px rgba(20,40,120,.45);cursor:pointer}
+#jmpm{display:none;flex-direction:column;gap:6px;background:rgba(10,24,64,.96);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:10px;min-width:210px;max-height:62vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#jmpf.open #jmpm{display:flex}
+#jmpm button{display:flex;align-items:center;gap:9px;text-align:left;border:0;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.08);color:#fff;font:700 13px Inter,Arial,sans-serif;cursor:pointer}
+#jmpm button i{width:9px;height:9px;border-radius:50%;background:var(--ac);flex:none}
+#jmpm button small{margin-left:auto;font-weight:600;opacity:.65;font-size:11px}
+#jmpm button.act{background:linear-gradient(135deg,#7c3aed,#2563eb)}
+#jmpm hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:2px 0;width:100%}
 </style>
 </head>
 <body>
@@ -2026,6 +2046,42 @@ document.body.setAttribute("data-th", "samudra");
 document.body.classList.toggle("adm", ADMIN);
 if (!ADMIN) { $("t7").classList.add("hide"); $("nvadm").classList.add("hide"); }
 load(); rebuild(); renderAll(); bootRemote();
+
+/* ===== Dashboard: lipat panel & lompat cepat ===== */
+{
+  const KEY = "toko-cl", PAL = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#f97316", "#84cc16", "#ef4444"];
+  let CL = new Set(); try { CL = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...CL])); } catch (e) {} };
+  const ttl = h => { const c = h.cloneNode(true); c.querySelectorAll("em").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+  const SHORT = [[/kurir.*pengiriman|pengiriman.*kurir/i, "Rincian Kurir"], [/same day/i, "Same Day / Instan"], [/menunggu pengiriman/i, "Menunggu Kirim"], [/menunggu pengambilan/i, "Menunggu Ambil"], [/transit/i, "Transit & Terkirim"], [/^daftar pesanan$/i, "Daftar Pesanan"], [/pengelompokan/i, "Pengelompokan"], [/per produk/i, "Per Produk"], [/per kurir/i, "Per Kurir"]];
+  const nm = t => { const r = SHORT.find(x => x[0].test(t)); return r ? r[1] : t.replace(/^[^\w]+/, ""); };
+  const panels = () => [...document.querySelectorAll("#v1 .pn")].filter(p => p.firstElementChild && p.firstElementChild.tagName === "H3");
+  const apply = () => panels().forEach(p => { const c = CL.has(ttl(p.firstElementChild)); if (p.classList.contains("cl") !== c) p.classList.toggle("cl", c); });
+  const hdrH = () => { const t = document.querySelector("header.top, .top"); return t ? t.offsetHeight : 0; };
+  const fab = document.createElement("div"); fab.id = "jmpf"; fab.innerHTML = '<div id="jmpm"></div><button type="button" id="jmpb">&#9776; Bagian</button>'; document.body.appendChild(fab);
+  const menu = () => {
+    const ps = panels(); const m = $("jmpm");
+    const all = ps.length && ps.every(p => p.classList.contains("cl"));
+    m.innerHTML = '<button type="button" data-j="top"><i style="--ac:#fcd34d"></i>Status (kotak atas)</button>' + ps.map((p, i) => { const h = p.firstElementChild, t = ttl(h), em = h.querySelector("em"); return `<button type="button" data-j="${i}"><i style="--ac:${PAL[i % PAL.length]}"></i>${esc(nm(t))}<small>${p.classList.contains("cl") ? "tertutup" : ""}</small></button>`; }).join("") + '<hr><button type="button" class="act" data-j="all">' + (all ? "Buka semua panel" : "Lipat semua panel") + "</button>";
+  };
+  document.addEventListener("click", e => {
+    const h = e.target.closest("#v1 .pn>h3");
+    if (h && !e.target.closest("button,a,input,select")) { const p = h.parentElement, t = ttl(h); if (CL.has(t)) CL.delete(t); else CL.add(t); save(); apply(); return; }
+    if (e.target.closest("#jmpb")) { menu(); fab.classList.toggle("open"); return; }
+    const j = e.target.closest("#jmpm [data-j]");
+    if (j) {
+      const v = j.dataset.j, ps = panels();
+      if (v === "all") { const all = ps.every(p => p.classList.contains("cl")); ps.forEach(p => { const t = ttl(p.firstElementChild); if (all) CL.delete(t); else CL.add(t); }); save(); apply(); menu(); return; }
+      let tg = v === "top" ? $("boxes") : ps[+v];
+      if (tg) { if (tg.classList && tg.classList.contains("cl") && v !== "top") { CL.delete(ttl(tg.firstElementChild)); save(); apply(); } fab.classList.remove("open"); const y = tg.getBoundingClientRect().top + scrollY - hdrH() - 10; window.scrollTo({ top: v === "top" ? 0 : y, behavior: "smooth" }); }
+      return;
+    }
+    if (fab.classList.contains("open") && !e.target.closest("#jmpf")) fab.classList.remove("open");
+  });
+  const v1 = $("v1"), sync = () => fab.classList.toggle("on", !v1.classList.contains("hide"));
+  new MutationObserver(sync).observe(v1, { attributes: true, attributeFilter: ["class"] }); sync();
+  const mo = new MutationObserver(apply); ["dgrid", "grp"].forEach(id => { const el = $(id); if (el) mo.observe(el, { childList: true }); }); apply();
+}
 </script>
 </body>
 </html>
