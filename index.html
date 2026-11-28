@@ -676,6 +676,9 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 .mmct{display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:13px}.mmct span:nth-child(2){margin-left:auto;opacity:.8;font-size:12px}.mmo{background:#eef2f6;color:#334155;border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px}
 .mmb2{background:linear-gradient(135deg,#a5f3fc,#22d3ee)!important;color:#083344!important}
 .mm .skc{color:#fff}.mm .skc.ok{background:rgba(52,211,153,.18)}.mm .skc.no{background:rgba(248,113,113,.26)}
+
+.rx3{border-radius:20px;padding:12px 10px 4px;margin-bottom:10px;background:linear-gradient(160deg,#0f2a6b,#0e5a86 75%,#0f766e);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.rx3 .rxbar{margin:0}
 </style>
 </head>
 <body>
@@ -1592,6 +1595,17 @@ function renderOx() {
 function rkTab(head, rows, foot, ra) { const noc = head[0] === "No", cl = i => noc && i === 0 ? ' class="no"' : ["Produk", "Keterangan", "Tanggal", "Bulan", "Komponen"].includes(head[i]) || (!i && !noc) ? "" : ' class="n"'; return `<div class="rkw"><table class="rkt2"><thead><tr>${head.map((h, i) => `<th${cl(i)}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r, ri) => `<tr${ra && ra[ri] ? " " + ra[ri] : ""}>${r.map((c, i) => `<td${cl(i)}>${c}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${head.length}" style="text-align:center;color:var(--mute)">Belum ada data</td></tr>`}</tbody>${foot ? `<tfoot><tr>${foot.map((c, i) => `<td${cl(i)}>${c}</td>`).join("")}</tr></tfoot>` : ""}</table></div>`; }
 function rkLegX(items) { return `<div class="rkg">` + items.map(i => `<span>${rkDot(i.c)}${esc(i.l)}</span>`).join("") + "</div>"; }
 const RKPAL = ["#3b82f6","#10b981","#f59e0b","#ec4899","#8b5cf6","#06b6d4","#f97316","#84cc16","#ef4444","#14b8a6","#6366f1","#eab308"];
+function rkBar3D(labels, S, MG, BO) {
+  const W = 640, H = 330, pl = 52, pr = 12, pt = 52, pb = 44, base = H - pb, n = Math.max(1, labels.length), mx = Math.max(1, ...S, ...MG.map(Math.abs), ...BO), sx = (W - pl - pr) / n, bw = Math.min(54, sx / 4.6), d = bw * .36, dy = d * .55, gap = bw + d + 8;
+  const hh = v => Math.max(3, (base - pt) * Math.abs(v) / mx), C = ["#3b82f6", "#f472b6", "#fbbf24"], NM = ["Penjualan", "Margin", "Operasional"];
+  const tint = (c, p) => `color-mix(in srgb,${c} ${p}%,#fff)`;
+  let g = "", defs = ""; for (let i = 0; i <= 4; i++) { const v = mx * i / 4, y = base - (base - pt) * i / 4; g += `<line x1="${pl}" x2="${W - pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 5"/><text x="${pl - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#cbd5e1">${rkS(v)}</text>`; }
+  C.forEach((c, k) => { defs += `<linearGradient id="rx3r${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`; });
+  const box = (x, v, k, lbl) => { const h = hh(v), y = base - h, c = C[k], neg = v < 0; return `<g data-rkm="${lbl}" style="cursor:pointer"><rect x="${x}" y="${base + 3}" width="${bw}" height="${Math.min(h, 44).toFixed(1)}" fill="url(#rx3r${k})" opacity=".4" transform="translate(0,0)"/><rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${c}" fill-opacity=".55" stroke="${tint(c, 60)}"/><polygon points="${x + bw},${y.toFixed(1)} ${x + bw + d},${(y - dy).toFixed(1)} ${x + bw + d},${(base - dy).toFixed(1)} ${x + bw},${base}" fill="${c}" fill-opacity=".85"/><polygon points="${x},${y.toFixed(1)} ${x + d},${(y - dy).toFixed(1)} ${x + bw + d},${(y - dy).toFixed(1)} ${x + bw},${y.toFixed(1)}" fill="${tint(c, 55)}" fill-opacity=".92"/><text x="${(x + bw / 2 + d / 2).toFixed(1)}" y="${(y - dy - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="${neg ? "#fecaca" : "#fff"}">${neg ? "-" : ""}${rkS(v)}</text>${rkTip(rkML(lbl) + " - " + NM[k], rp(v) + " (ketuk untuk rincian)")}</g>`; };
+  const bars = labels.map((l, i) => { const cx = pl + sx * i + sx / 2, x0 = cx - (gap * 3 - 8) / 2; return box(x0, S[i], 0, l) + box(x0 + gap, MG[i], 1, l) + box(x0 + gap * 2, BO[i], 2, l) + `<text x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e2e8f0" data-rkm="${l}" style="cursor:pointer">${rkML(l)}</text>`; }).join("");
+  const leg = C.map((c, k) => `<rect x="${W - 330 + k * 110}" y="8" width="11" height="11" rx="3" fill="${c}"/><text x="${W - 314 + k * 110}" y="18" font-size="11.5" fill="#e2e8f0">${NM[k]}</text>`).join("");
+  return `<div class="rx3"><svg class="lc rxbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Penjualan, margin, dan operasional per bulan"><defs>${defs}</defs>${g}<line x1="${pl}" x2="${W - pr}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.4)" stroke-width="2"/>${bars}${leg}</svg></div>`;
+}
 function rkBarV(labels, vals) {
   const W = 640, H = 250, pl = 52, pr = 10, pt = 26, pb = 30, mx = Math.max(1, ...vals), sx = (W - pl - pr) / Math.max(1, labels.length), bw = Math.min(70, sx * .6);
   let g = ""; for (let i = 0; i <= 4; i++) { const v = mx * i / 4, y = pt + (H - pt - pb) * (1 - i / 4); g += `<line class="grid" x1="${pl}" x2="${W - pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke-dasharray="3 5"/><text class="ax" x="${pl - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${rkS(v)}</text>`; }
@@ -1626,7 +1640,7 @@ function renderRekap() {
   const bm = ks.map((k, i) => `<span class="rxbc"><small>${rkML(k)}</small><b>${rp(BO[i])}</b></span>`).join("");
   const mNow = new Date().toISOString().slice(0, 7);
   el.innerHTML = (yrs.length < 2 ? "" : `<div class="mchips"><button type="button" data-ry="all" class="${RKY === "all" ? "on" : ""}">Semua tahun</button>` + yrs.map(y => `<button type="button" data-ry="${y}" class="${RKY == y ? "on" : ""}">${y}</button>`).join("") + `</div>`) + hero +
-    sec(1, "Penjualan per bulan", "Ketuk bulan atau batang untuk melihat rincian barang", rkBarV(ks, S) + `<div class="rxmg">${tiles}</div>` + det) +
+    sec(1, "Penjualan per bulan", "Ketuk bulan atau batang untuk melihat rincian barang", rkBar3D(ks, S, MG, BO) + `<div class="rxmg">${tiles}</div>` + det) +
     sec(2, "Perhitungan per bulan", "Sudah cair pakai nilai kolom F, belum cair pakai harga beli", mg + mgT + `<div class="rxnote">Orderan yang belum cair dihitung pakai harga beli sampai pencairan masuk. Unggah Excel keuangan terbaru di menu Input Data supaya angka terbarui.${nop.size ? `<br><b>${nop.size} produk belum punya harga beli</b> di menu Pembelian, HPP-nya dihitung 0.` : ""}</div>`) +
     sec(3, "Biaya operasional", "Dicatat di menu Resume, bagian Biaya Operasional", (bi ? `<div class="rxbl">${bi}<div class="rxbtot"><span>Total biaya</span><b>${rp(sum(ox.map(r => +r.n || 0)))}</b></div></div>` : `<div class="rxempty">Belum ada biaya tercatat sejak Nov 2026.</div>`) + `<div class="rxbcs">${bm}</div>`);
 }
