@@ -290,7 +290,7 @@ dt{color:var(--mute)}dd{margin:0;word-break:break-word;font-weight:600}
 .pf .pm{position:absolute;right:4px;bottom:4px;background:rgba(18,50,111,.85);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 6px}
 .ir{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .ir .pf{width:46px;min-height:46px;border-radius:10px;align-self:center}
-.ir b{flex:1;min-width:0;font-size:12.5px;font-weight:600;word-break:break-word}
+.ir b{flex:1;min-width:0;font-size:12.5px;font-weight:600;line-height:1.35;word-break:break-word;white-space:normal}
 .ir small{display:block;color:var(--mute);font-weight:500}
 .tb tr[data-fi]{cursor:pointer}.tb tr[data-fi]:hover td{background:var(--goldbg)}
 .tb td.r{text-align:right}.tb td.l2{text-align:left;white-space:normal}
@@ -701,6 +701,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
  <div id="v9" class="hide"><div class="sec">Shopee</div><div id="shp"></div></div>
  <div id="v10" class="hide"><div class="sec">Rekapitulasi</div><div id="rk_main"></div></div>
 <div id="v8" class="hide"><div class="sec">Resume</div><div id="rs_main"></div>
+  <div class="card rsc" id="rs_pr" style="margin-top:12px"></div>
   <div class="card rsc" id="rs_tc" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Transfer dari Bank Pencairan ke Bank Pusat</h3></div><p class="pfn" style="margin:0 0 10px">Catat tiap transfer manual. Isi sekali, tersimpan dan terlihat di semua perangkat admin.</p>
    <div class="rsf"><label>Tanggal<input type="date" id="rs_d"></label><label>Dari bank pencairan<input type="text" id="rs_f" list="rs_fl" autocomplete="off" placeholder="mis. ********2185"><datalist id="rs_fl"></datalist></label><label>Ke bank pusat<input type="text" id="rs_t" list="rs_tl" autocomplete="off" placeholder="nama bank pusat"><datalist id="rs_tl"></datalist></label><label>Nilai (Rp)<input type="number" id="rs_n" min="0" inputmode="numeric" placeholder="0"></label><label>Catatan<input type="text" id="rs_c" placeholder="opsional" autocomplete="off"></label></div>
    <div class="pfb"><button type="button" id="rs_save" class="pbtn">Simpan</button><span id="rs_msg"></span></div><div id="rs_trf" style="margin-top:12px"></div></div>
@@ -1294,7 +1295,8 @@ function renderStok() {
   OM.forEach(o => { if (o.status === "Dibatalkan") return; const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(o.id);
     its.forEach(it => { const e = P.get(skKey(it.name)); if (!e) return; e.oq += it.qty || 0;
       if (fin !== undefined) { e.fq += it.qty || 0; e.os += tot ? fin * (it.sales || 0) / tot : fin / its.length; } }); });
-  const L = [...P.values()].sort((a, b) => a.p.localeCompare(b.p, "id"));
+  const azK = t => String(t || "").normalize("NFKD").replace(/[^0-9A-Za-z]+/g, " ").trim().toLowerCase();
+  const L = [...P.values()].sort((a, b) => azK(a.p).localeCompare(azK(b.p), "id", { numeric: true, sensitivity: "base" }) || a.p.localeCompare(b.p, "id"));
   if (!L.length) { el.innerHTML = '<div class="empty">Belum ada data pembelian. Isi dulu di menu Pembelian, lalu sisa stok muncul di sini.</div>'; return; }
   const calc = e => { const beli = e.bq ? e.bn / e.bq : 0, jual = e.fq ? e.os / e.fq : 0, mu = e.fq && e.bq ? jual - beli : 0; return { sisa: e.bq - e.oq, beli, jual, mu, mp: jual ? mu / jual * 100 : 0, tm: e.fq && e.bq ? e.os - beli * e.fq : 0 }; };
   const sg = (n, f) => `<span class="${n < 0 ? "neg" : n > 0 ? "pos" : ""}">${f(n)}</span>`;
@@ -1305,6 +1307,30 @@ function renderStok() {
     L.map((e, i) => row(`<div class="pfc">${pfThumb(e.p, 40)}<span>${esc(e.p)}</span></div>`, e, calc(e), i + 1)).join("") +
     `</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(T.bq)}</td><td>${fmt.format(T.oq)}</td><td>${sg(ct.sisa, v => fmt.format(v))}</td><td>${T.bq ? rp(ct.beli) : "-"}</td><td>${T.fq ? rp(ct.jual) : "-"}</td><td>${T.fq ? sg(ct.mu, rpn) : "-"}</td><td>${T.fq ? sg(ct.mp, v => v.toFixed(1).replace(".", ",") + "%") : "-"}</td><td>${T.fq ? sg(ct.tm, rpn) : "-"}</td></tr></tfoot></table>`;
 }
+/* ===== Resume: Rekap per Item Produk (pembelian + orderan), bisa diminimize ===== */
+var RPOPEN = false;
+function renderRekapProduk() {
+  const el = $("rs_pr"); if (!el) return;
+  const azK = t => String(t || "").normalize("NFKD").replace(/[^0-9A-Za-z]+/g, " ").trim().toLowerCase();
+  const P = new Map(), get = n => { let e = P.get(n); if (!e) { e = { p: n, bq: 0, bn: 0, oq: 0, on: 0, no: 0, cq: 0, cn: 0, bt: 0 }; P.set(n, e); } return e; };
+  pfRecs().forEach(r => { if (!r.p || r.s === "Dibatalkan") return; const e = get(r.p); e.bq += +r.q || 0; e.bn += +r.n || 0; });
+  const seen = new Set(), OM = []; odRows().forEach(r => { const o = odFind(r.id); if (o && !seen.has(o.id)) { seen.add(o.id); OM.push(o); } });
+  const FN = new Map(); if (ADMIN && FIN && FIN.dr) finRows().forEach(f => FN.set(f.id, (FN.get(f.id) || 0) + (+f.net || 0)));
+  OM.forEach(o => { const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(o.id);
+    its.forEach(it => { const e = get(skKey(it.name)); if (o.status === "Dibatalkan") { e.bt += it.qty || 0; return; }
+      e.oq += it.qty || 0; e.on += it.sales || 0; e.no++;
+      if (fin !== undefined) { e.cq += it.qty || 0; e.cn += tot ? fin * (it.sales || 0) / tot : fin / its.length; } }); });
+  const L = [...P.values()].sort((a, b) => azK(a.p).localeCompare(azK(b.p), "id", { numeric: true, sensitivity: "base" }) || a.p.localeCompare(b.p, "id"));
+  const T = { bq: 0, bn: 0, oq: 0, on: 0, cq: 0, cn: 0, sv: 0, hp: 0 };
+  const rows = L.map((e, i) => { const avg = e.bq ? e.bn / e.bq : 0, sisa = e.bq - e.oq, sv = sisa > 0 ? sisa * avg : 0, hp = e.oq * avg;
+    T.bq += e.bq; T.bn += e.bn; T.oq += e.oq; T.on += e.on; T.cq += e.cq; T.cn += e.cn; T.sv += sv; T.hp += hp;
+    const warn = !e.bq && e.oq ? ' <span class="stb no" title="Ada orderan tapi belum ada pembelian">Belum dibeli</span>' : sisa < 0 ? ' <span class="stb no" title="Orderan lebih banyak dari pembelian">Stok minus</span>' : "";
+    return `<tr><td>${i + 1}</td><td class="l"><div class="pfc">${pfThumb(e.p, 34)}<span>${esc(e.p)}${warn}</span></div></td><td>${fmt.format(e.bq)}</td><td>${e.bq ? rpn(e.bn) : "-"}</td><td>${e.bq ? rpn(avg) : "-"}</td><td>${fmt.format(e.oq)}</td><td>${e.oq ? rpn(e.on) : "-"}</td><td>${e.bq && e.oq ? rpn(hp) : "-"}</td><td>${e.cq ? fmt.format(e.cq) + " pcs<br><small>" + rpn(e.cn) + "</small>" : "-"}</td><td><span class="${sisa < 0 ? "neg" : ""}">${fmt.format(sisa)}</span></td><td>${sv ? rpn(sv) : "-"}</td></tr>`; }).join("");
+  const head = `<div class="pft" data-rpt style="cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;flex:1">Rekap per Item Produk</h3><span class="ckp" style="background:#eef2f6;color:#334155">${L.length} produk · beli ${rpn(T.bn)} · stok ${rpn(T.sv)}</span><span class="ckp" style="background:#eef2f6;color:#334155">${RPOPEN ? "Tutup ▴" : "Buka ▾"}</span></div>`;
+  if (!RPOPEN) { el.innerHTML = head; return; }
+  el.innerHTML = head + `<p class="pfn" style="margin:6px 0 10px">Pembelian dari menu Pembelian, orderan hanya dari ID di menu Orderan (yang dibatalkan tidak dihitung). Modal terjual = jumlah orderan × rata-rata beli. Nilai cair dari kolom F Excel keuangan.</p>` + (L.length ? `<div class="tw" style="max-height:520px"><table class="tb"><thead><tr><th>No</th><th>Produk</th><th>Beli (pcs)</th><th>Nilai Beli</th><th>Rata-rata Beli</th><th>Orderan (pcs)</th><th>Nilai Penjualan</th><th>Modal Terjual</th><th>Sudah Cair</th><th>Sisa Stok</th><th>Nilai Sisa Stok</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(T.bq)}</td><td>${rpn(T.bn)}</td><td></td><td>${fmt.format(T.oq)}</td><td>${rpn(T.on)}</td><td>${rpn(T.hp)}</td><td>${fmt.format(T.cq)} pcs<br><small>${rpn(T.cn)}</small></td><td>${fmt.format(T.bq - T.oq)}</td><td>${rpn(T.sv)}</td></tr></tfoot></table></div><p class="pfn" style="margin:8px 0 0">Cek cepat: Nilai Beli (${rpn(T.bn)}) seharusnya = Modal Terjual + Nilai Sisa Stok (${rpn(T.hp + T.sv)}). Beda ${rpn(T.bn - T.hp - T.sv)} berasal dari produk yang stoknya minus atau belum ada pembelian.</p>` : '<div class="empty">Belum ada data pembelian atau orderan.</div>');
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-rpt]")) { RPOPEN = !RPOPEN; renderRekapProduk(); } });
 /* ===== Menu Resume (admin): ringkasan nilai dari pembelian sampai bank pusat ===== */
 const trRecs = () => Object.keys(MARK).filter(k => k.startsWith("trf_") && MARK[k].trf).map(k => Object.assign({ k }, MARK[k].trf)).sort((a, b) => (b.d || "").localeCompare(a.d || "") || b.ts - a.ts);
 const RSOPEN = new Set(); var CEKOPEN = false, RSX = null, RSI_OPEN = 0, CEKG = "";
@@ -1340,7 +1366,7 @@ function resumeData() {
   return R;
 }
 function renderResume() {
-  if (!$("rs_main")) return;
+  if (!$("rs_main")) return; renderRekapProduk();
   const R = resumeData(), mx = Math.max(1, R.beli, R.stok, R.kirim, R.kirimed, R.selesai, R.cairId, R.wdId, R.saldoId, R.trf);
   const na = R.fin ? null : "Belum ada data keuangan";
   const rows = [
@@ -1675,7 +1701,7 @@ function renderImgs() {
   const names = [...m.keys()].sort((a, b) => a.localeCompare(b, "id")), q = IQ.toLowerCase().trim(), have = names.filter(n => IMG[n]).length;
   const list = names.filter(n => !q || n.toLowerCase().includes(q));
   $("imglist").innerHTML = `<div class="cnt" style="margin-bottom:4px">${fmt.format(names.length)} produk unik, ${fmt.format(have)} sudah ada gambar</div>` +
-    (list.slice(0, 80).map(n => `<div class="ir"><div class="pf${IMG[n] ? "" : " e"}">${IMG[n] ? `<img src="${IMG[n]}" alt="">` : CAM}</div><b title="${esc(n)}">${esc(shortName(n))}</b><label class="pill">Unggah<input type="file" accept="image/*" data-ip="${esc(n)}"></label>${IMG[n] ? `<button class="pill" type="button" data-idel="${esc(n)}">Hapus</button>` : ""}</div>`).join("") || '<div class="empty">Belum ada produk. Unggah Excel pesanan lebih dulu.</div>') +
+    (list.slice(0, 80).map(n => `<div class="ir"><div class="pf${IMG[n] ? "" : " e"}">${IMG[n] ? `<img src="${IMG[n]}" alt="">` : CAM}</div><b>${esc(n)}</b><label class="pill">Unggah<input type="file" accept="image/*" data-ip="${esc(n)}"></label>${IMG[n] ? `<button class="pill" type="button" data-idel="${esc(n)}">Hapus</button>` : ""}</div>`).join("") || '<div class="empty">Belum ada produk. Unggah Excel pesanan lebih dulu.</div>') +
     (list.length > 80 ? `<div class="cnt" style="margin-top:6px">Menampilkan 80 pertama, gunakan kolom cari untuk produk lain.</div>` : "");
 }
 function renderTokoImgs() {
