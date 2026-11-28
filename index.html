@@ -679,6 +679,30 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 
 .rx3{border-radius:20px;padding:12px 10px 4px;margin-bottom:10px;background:linear-gradient(160deg,#0f2a6b,#0e5a86 75%,#0f766e);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .rx3 .rxbar{margin:0}
+
+/* Animasi dashboard (dimatikan bila perangkat meminta gerak dikurangi) */
+@keyframes anPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.1),0 0 0 0 color-mix(in srgb,var(--ac) 70%,transparent)}50%{box-shadow:0 0 0 3px rgba(255,255,255,.1),0 0 0 9px transparent}}
+@keyframes anSlide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+@keyframes anFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes anRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes anGrow{from{transform:scaleY(.02);opacity:.2}to{transform:scaleY(1);opacity:1}}
+@keyframes anDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,26px) scale(1.2)}}
+@keyframes anBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:no-preference){
+ #boxes .box span i{animation:anPulse 2.4s ease-in-out infinite}
+ #boxes .box{animation:anRise .55s both}
+ #boxes .box:nth-child(2){animation-delay:.06s}#boxes .box:nth-child(3){animation-delay:.12s}#boxes .box:nth-child(4){animation-delay:.18s}#boxes .box:nth-child(5){animation-delay:.24s}#boxes .box:nth-child(6){animation-delay:.3s}
+ #boxes .box u{position:relative;overflow:hidden;transform-origin:left;animation:anBar .9s ease-out both}
+ #boxes .box u::after{content:"";position:absolute;inset:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:anSlide 2.6s ease-in-out infinite}
+ .rsh .rw{animation:anFloat 5s ease-in-out infinite}
+ .rsh>div{animation:anRise .55s both}
+ .rsh>div:nth-child(2){animation-delay:.05s}.rsh>div:nth-child(3){animation-delay:.1s}.rsh>div:nth-child(4){animation-delay:.15s}.rsh>div:nth-child(5){animation-delay:.2s}.rsh>div:nth-child(6){animation-delay:.25s}.rsh>div:nth-child(7){animation-delay:.3s}
+ .rxk{animation:anRise .6s both}.rxk:nth-child(2){animation-delay:.08s}.rxk:nth-child(3){animation-delay:.16s}.rxk:nth-child(4){animation-delay:.24s}
+ .rxh:after{animation:anDrift 9s ease-in-out infinite}
+ .rx3 g[data-rkm]{transform-box:fill-box;transform-origin:50% 100%;animation:anGrow .9s cubic-bezier(.2,.8,.2,1) both}
+ .rx3 g[data-rkm]:nth-of-type(2){animation-delay:.1s}.rx3 g[data-rkm]:nth-of-type(3){animation-delay:.2s}.rx3 g[data-rkm]:nth-of-type(4){animation-delay:.3s}.rx3 g[data-rkm]:nth-of-type(5){animation-delay:.4s}.rx3 g[data-rkm]:nth-of-type(6){animation-delay:.5s}
+ .mmbar i{animation:anBar 1s ease-out both;transform-origin:left}
+}
 </style>
 </head>
 <body>
@@ -2174,6 +2198,27 @@ load(); rebuild(); renderAll(); bootRemote();
   const v1 = $("v1"), sync = () => fab.classList.toggle("on", !v1.classList.contains("hide"));
   new MutationObserver(sync).observe(v1, { attributes: true, attributeFilter: ["class"] }); sync();
   const mo = new MutationObserver(apply); ["dgrid", "grp"].forEach(id => { const el = $(id); if (el) mo.observe(el, { childList: true }); }); apply();
+}
+
+/* ===== Animasi angka (hitung naik) ===== */
+{
+  if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    const LAST = new Map(), SEL = "#boxes .box b, .rxk b, .rsh>div b, .rxmv, .mmhero strong";
+    const parse = t => { const m = /^(-?)(Rp)?\s?(-?)([\d.]+)(,\d+)?(\s?(?:jt|rb|M))?$/.exec(t.trim()); if (!m) return null; const raw = m[4].replace(/\./g, ""); if (!/^\d+$/.test(raw)) return null; return { pre: (m[1] || m[3]) + (m[2] || ""), n: +raw, suf: m[6] || "", rp: !!m[2] }; };
+    const run = () => {
+      document.querySelectorAll(SEL).forEach((el, idx) => {
+        const key = SEL.length + ":" + (el.closest("[id]") ? el.closest("[id]").id : "") + ":" + idx, t = el.textContent;
+        if (LAST.get(key) === t) return; LAST.set(key, t);
+        const p = parse(t); if (!p || p.n < 2) return;
+        const t0 = performance.now(), dur = 900, fmtN = v => Math.round(v).toLocaleString("id-ID");
+        const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = k >= 1 ? t : p.pre + fmtN(p.n * e) + p.suf; if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+    };
+    let tm = 0; const mo = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(run, 60); });
+    ["boxes", "rs_main", "rk_main"].forEach(id => { const el = $(id); if (el) mo.observe(el, { childList: true, subtree: false }); });
+    setTimeout(run, 400);
+  }
 }
 </script>
 </body>
