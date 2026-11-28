@@ -640,6 +640,14 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 #jmpm button small{margin-left:auto;font-weight:600;opacity:.65;font-size:11px}
 #jmpm button.act{background:linear-gradient(135deg,#7c3aed,#2563eb)}
 #jmpm hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:2px 0;width:100%}
+
+#rs_sk .pft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#rs_sk tr.hi td{background:rgba(245,158,11,.14);font-weight:800}
+.skc{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:9px 12px;margin:6px 0;font-size:12.5px}
+.skc>span{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}
+.skc small{display:block;opacity:.75;margin-top:2px;overflow-wrap:anywhere}
+.skc.ok{background:rgba(16,185,129,.14)}.skc.ok>span{background:#10b981}
+.skc.no{background:rgba(239,68,68,.16)}.skc.no>span{background:#ef4444}
 </style>
 </head>
 <body>
@@ -1340,6 +1348,7 @@ function resumeData() {
   { const base = R.cair + R.adj, wr = base > 0 ? Math.min(1, Math.max(0, R.wd / base)) : 0, tr = R.wd > 0 ? Math.min(1, R.trf / R.wd) : 0; R.wr = wr; R.tr = tr; R.wdId = R.cairId * wr; R.saldoId = R.cairId - R.wdId; R.trfId = R.trf; R.selisih = R.wdId - R.trf; }
   R.margCair = 0; R.nMC = 0; R.ordSel.forEach(r => { const o = odFind(r[0]); if (o) { R.margCair += (+r[1] || 0) - R.cost(o); R.nMC++; } });
   R.margBank = R.cairId > 0 ? R.margCair * Math.min(1, R.trf / R.cairId) : 0; R.sisaMurni = R.sisaModal - R.margBank;
+  R.modCair = 0; R.unk = 0; R.nUnk = 0; R.ordSel.forEach(r => { const o = odFind(r[0]); if (o) R.modCair += R.cost(o); else { R.unk += +r[1] || 0; R.nUnk++; } });
   return R;
 }
 function renderResume() {
@@ -1379,8 +1388,27 @@ function renderResume() {
   ${ck("#0f766e", "wal", saldoA !== null ? "Uang tunai (saldo asli)" : "Uang tunai (catatan aplikasi)", saldoA !== null ? "Selisih dengan catatan aplikasi " + rpn(kasC) + ": " + rpn(saldoA - kasC) : "Ketuk untuk mengisi saldo rekening asli", kas, { saldo: 1 })}
   <div class="cks"><div><span>Total aset</span><span class="big">${rpn(aset)}</span></div><div><span>Dikurangi modal awal</span><span>${rpn(R.modal)}</span></div><div><span>Selisih</span><span class="big" style="color:${ok0 ? "#86efac" : "#fca5a5"}">${rpn(gap)}</span></div></div>
   <div class="ckn ${ok0 ? "ok" : "no"}">${ok0 ? "Sudah cocok: aset sama dengan modal awal." : gap < 0 ? "Aset lebih kecil dari modal: ada uang keluar yang belum tercatat (ongkir, kemasan, biaya lain) atau pembelian tercatat lebih kecil dari yang dibayar." : "Aset lebih besar dari modal: ada uang masuk di luar orderan menu Orderan, atau pembelian tercatat lebih besar dari yang dibayar, atau modal awal lebih besar dari yang diisi."}</div></div></div>`;
+  const skema = (() => {
+    const wr = R.wr, mC = R.modCair, gC = R.margCair, wM = mC * wr, wG = gC * wr, sM = mC - wM, sG = gC - wG, gB = R.margBank, mB = R.trf - gB, mgT = mgRecs().reduce((a, r) => a + (+r.n || 0), 0), gS = gC - mgT;
+    const ck = [
+      [Math.abs(mC + gC + R.unk - R.cairId) < 1, "Modal + Margin = Cair di aplikasi", rpn(mC) + " + " + rpn(gC) + (R.unk ? " + " + rpn(R.unk) + " (belum terbaca)" : "") + " = " + rpn(R.cairId)],
+      [Math.abs(R.wdId + R.saldoId - R.cairId) < 1, "Sudah withdraw + Masih di aplikasi = Cair", rpn(R.wdId) + " + " + rpn(R.saldoId) + " = " + rpn(R.cairId)],
+      [Math.abs(R.selisih) < 1000, "Withdraw sama dengan transfer ke bank pusat", "Selisih " + rpn(R.selisih)],
+      [gS >= 0, "Margin yang ditarik tidak melebihi margin", "Ditarik " + rpn(mgT) + " dari margin " + rpn(gC)],
+      [mB <= R.beli + 1, "Modal kembali ke bank pusat tidak melebihi total pembelian", rpn(mB) + " dari pembelian " + rpn(R.beli)],
+      [R.nUnk === 0, "Semua orderan cair ditemukan di data pesanan", R.nUnk ? fmt.format(R.nUnk) + " orderan tidak bisa dipisah modal/margin (unggah Excel pesanan terbaru)" : "Semua terbaca"],
+      [R.sisaMurni >= 0, "Sisa modal murni tidak minus", rpn(R.sisaMurni)]];
+    const bad = ck.filter(c => !c[0]).length, cell = v => `<td>${rpn(v)}</td>`;
+    const row = (l, m, g, t, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td class="l">${l}</td>${cell(m)}${cell(g)}${cell(t)}</tr>`;
+    return `<div class="card rsc" id="rs_sk"><div class="pft"><h3 style="margin:0">Skema Modal dan Margin</h3><span class="ckp ${bad ? "no" : "ok"}">${bad ? bad + " cek perlu dilihat" : "&#10003; Semua cek lolos"}</span></div>
+    <p class="pfn" style="margin:0 0 10px">Uang yang cair dari orderan di menu Orderan dipisah: bagian modal (harga beli barang) dan bagian margin (untung). Pembagian withdraw dan transfer dihitung proporsional.</p>
+    <div class="rsh"><div style="--ac:#f59e0b;background:none"><span>Harus ditarik dari aplikasi</span><b>${R.fin ? rpn(R.saldoId) : "-"}</b><small>modal ${rpn(sM)} + margin ${rpn(sG)}</small></div><div style="--ac:#06b6d4;background:none"><span>Modal di dalamnya</span><b>${R.fin ? rpn(sM) : "-"}</b><small>kembali jadi modal usaha</small></div><div style="--ac:#ec4899;background:none"><span>Margin di dalamnya</span><b>${R.fin ? rpn(sG) : "-"}</b><small>untung, bukan modal</small></div></div>
+    <div class="tw" style="max-height:none;margin-top:10px"><table class="tb"><thead><tr><th>Komponen</th><th>Modal</th><th>Margin</th><th>Total</th></tr></thead><tbody>${row("Cair di aplikasi", mC, gC, R.cairId - R.unk)}${row("Sudah di-withdraw", wM, wG, R.wdId - R.unk * wr)}${row("Masih di aplikasi (harus ditarik)", sM, sG, R.saldoId - R.unk * (1 - wr), "hi")}${row("Masuk bank pusat", mB, gB, R.trf)}${row("Margin sudah ditarik (catatan Margin)", 0, mgT, mgT)}${row("Sisa margin", 0, gS, gS, "hi")}${row("Sisa modal setelah margin dipisah", R.sisaMurni, 0, R.sisaMurni, "hi")}</tbody></table></div>
+    <h5 class="sh" style="margin-top:12px">Cek otomatis</h5>${ck.map(c => `<div class="skc ${c[0] ? "ok" : "no"}"><span>${c[0] ? "&#10003;" : "!"}</span><div><b>${c[1]}</b><small>${c[2]}</small></div></div>`).join("")}</div>`;
+  })();
   $("rs_main").innerHTML = `${warn}<div class="rsh"><div style="--ac:#5b6cff;background:none"><i class="rw">${rsSvg("cart", 84)}</i><span>Total pembelian</span><b>${rpn(R.beli)}</b><small>modal barang masuk</small></div><div style="--ac:#10c2bd;background:none"><i class="rw">${rsSvg("wh", 84)}</i><span>Nilai stok barang</span><b>${rpn(R.stok)}</b><small>sisa stok x harga beli</small></div><div style="--ac:#9b6bff;background:none"><i class="rw">${rsSvg("pk", 84)}</i><span>Barang terkirim</span><b>${rpn(R.kirimed)}</b><small>${fmt.format(R.nKirimed)} orderan</small></div><div style="--ac:#25c26e;background:none"><i class="rw">${rsSvg("wal", 84)}</i><span>Cair di aplikasi</span><b>${R.fin ? rpn(R.cairId) : "-"}</b><small>${R.fin ? fmt.format(R.ordSel.length) + " orderan sesuai ID" : "belum ada Excel keuangan"}</small></div><div style="--ac:#ff8a3d;background:none"><i class="rw">${rsSvg("wd", 84)}</i><span>Sudah withdraw</span><b>${R.fin ? rpn(R.wdId) : "-"}</b><small>${R.fin ? "porsi orderan di menu Orderan" : "belum ada Excel keuangan"}</small></div><div style="--ac:#3fa0ff;background:none"><i class="rw">${rsSvg("bank", 84)}</i><span>Masuk bank pusat</span><b>${rpn(R.trf)}</b><small>${fmt.format(trRecs().length)} transfer</small></div><div data-modal="1" style="--ac:#1fd1a8;background:none;${ADMIN ? "cursor:pointer" : ""}"><i class="rw">${rsSvg("wal", 84)}</i><span>Sisa modal</span><b style="font-size:19px">${rpn(R.sisaMurni)}</b><small>${rpn(R.sisaModal)} (modal − pembelian + bank pusat) − margin ${rpn(R.margBank)} di dalam uang bank pusat${ADMIN ? " · ketuk ubah modal" : ""}</small></div></div>
   ${cek}
+  ${skema}
   <div id="rs_mgslot"></div>
   <div class="card rsc"><div class="pft"><h3 style="margin:0">Tabel Resume</h3></div><table class="rst"><tbody>${tr}</tbody></table></div>
   <div class="card rsc" id="rs_bank" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Bank Pencairan</h3></div><p class="pfn" style="margin:0 0 8px">Porsi withdraw orderan di menu Orderan per rekening bank tujuan (dibagi proporsional dari riwayat penarikan Excel keuangan).</p>${kemana}</div>`;
