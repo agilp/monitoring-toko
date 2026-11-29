@@ -1502,7 +1502,7 @@ function renderResume() {
       [R.sisaMurni >= -1, "Sisa modal tidak minus", rpn(R.sisaMurni)],
       [ok0, "Total aset sama dengan modal awal", ok0 ? "Cocok, selisih " + rpn(gap) : (gap > 0 ? "Aset lebih " : "Aset kurang ") + rpn(Math.abs(gap)) + (gap < 0 ? ": ada uang keluar yang belum tercatat (ongkir, kemasan, biaya lain) atau pembelian tercatat lebih kecil dari yang dibayar" : ": ada uang masuk yang belum tercatat sebagai modal")]];
     const bad = ckl.filter(c => !c[0]).length, tot = sM + sG, pm = tot > 0 ? Math.max(0, Math.min(100, sM / tot * 100)) : 50;
-    const r = (l, v, o) => { o = o || {}; return `<div class="mmr${o.t ? " tt" : ""}"${o.a || ""}><span>${l}${o.h ? `<small>${o.h}</small>` : ""}</span><b>${f ? rpn(v) : "-"}</b></div>`; };
+    const r = (l, v, o) => { o = o || {}; return `<div class="mmr${o.t ? " tt" : ""}"${o.a || ""}><span>${l}${o.h ? `<small>${o.h}</small>` : ""}</span><b>${f || o.n ? rpn(v) : "-"}</b></div>`; };
     return `<div class="card rsc mm" id="rs_mm">
     <div class="mmh"><div><h3>Modal &amp; Margin</h3><p>Uang yang cair dipisah: <b style="color:#67e8f9">modal</b> kembali ke usaha, <b style="color:#f9a8d4">margin</b> untung Anda.</p></div><span class="mmp ${bad ? "no" : "ok"}">${bad ? bad + " cek perlu dilihat" : "&#10003; Semua cek lolos"}</span></div>
     <div class="mmhero"><small>Harus ditarik dari aplikasi</small><strong>${f ? rpn(R.saldoId) : "-"}</strong>
@@ -1511,10 +1511,12 @@ function renderResume() {
     ${f && pend > 1000 ? `<div class="mmpend"><small>Sudah withdraw, harus ditransfer ke bank pusat</small><strong>${rpn(pend)}</strong><div class="mmleg"><span><i style="background:#22d3ee"></i>Sebagai modal <b>${rpn(pM)}</b></span><span><i style="background:#f472b6"></i>Sebagai margin <b>${rpn(pG)}</b></span></div><em>Withdraw ${rpn(R.wdId)} − sudah dicatat transfer ${rpn(R.trf)}.</em><button type="button" class="mmbtn mmb2" data-mmq="${Math.round(pend)}">Catat transfer ${rpn(pend)} sekarang</button></div>` : ""}
     <div class="mmcols">
       <div class="mmbox" style="--ac:#22d3ee"><h4><span>&#9679;</span>Modal</h4>
-        ${r("Modal awal", R.modal, { h: ADMIN ? "ketuk untuk ubah" : "", a: ADMIN ? ' data-modal="1" style="cursor:pointer"' : "" })}
-        ${r("Pembelian barang", -R.beli, { h: "modal barang masuk" })}
-        ${r("Modal kembali", mB, { h: "bagian modal di uang bank pusat" })}
-        ${r("Sisa modal", R.sisaMurni, { t: 1, h: "modal − pembelian + modal kembali" })}
+        ${r("Modal awal", R.modal, { n: 1, h: ADMIN ? "ketuk untuk ubah" : "", a: ADMIN ? ' data-modal="1" style="cursor:pointer"' : "" })}
+        ${r("Nilai stok barang", R.stok, { h: "sisa stok x harga beli", n: 1 })}
+        ${r("Sedang dikirim", R.kirim, { h: fmt.format(R.oKirim.length) + " orderan, harga modal", n: 1 })}
+        ${r("Terkirim", R.kirimed, { h: fmt.format(R.nKirimed) + " orderan, belum cair", n: 1 })}
+        ${r("Cair di aplikasi", sM, { h: "modal, belum di-withdraw" })}
+        ${r("Sisa modal", R.sisaMurni, { t: 1, n: 1, h: "uang modal di bank pusat: modal − pembelian + modal kembali (" + rpn(mB) + ")" })}
         <button type="button" class="mmbtn mmb2" data-mmt="1">${MMT ? "Tutup catatan transfer &#9652;" : "+ Catat transfer ke bank pusat"}</button></div>
       <div class="mmbox" style="--ac:#f472b6"><h4><span>&#9679;</span>Margin</h4>
         ${r("Margin dari orderan cair", gC, { h: R.nMC + " orderan di menu Orderan" })}
