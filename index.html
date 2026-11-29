@@ -1759,9 +1759,10 @@ $("hqr").addEventListener("click", e => { const d = e.target.closest("[data-hid]
 document.addEventListener("click", e => { if (!e.target.closest(".hq")) $("hqr").classList.add("hide"); });
 $("per").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) { PERIOD = b.dataset.p; LIMIT = 40; renderAll(); } });
 $("trend").addEventListener("click", e => { const b = e.target.closest("[data-mo]"); if (b) { MONTH = b.dataset.mo; renderDash(); } });
+function keepScroll(fn) { const y = window.scrollY, x = window.scrollX, sc = [...document.querySelectorAll("#v1 .tw, #v1 .pn, #v1 [style*=overflow]")].map((el, i) => [i, el.scrollTop, el.scrollLeft]), mh = document.body.style.minHeight; document.body.style.minHeight = document.body.scrollHeight + "px"; fn(); const els = [...document.querySelectorAll("#v1 .tw, #v1 .pn, #v1 [style*=overflow]")]; sc.forEach(([i, t, l]) => { if (els[i]) { els[i].scrollTop = t; els[i].scrollLeft = l; } }); window.scrollTo(x, y); requestAnimationFrame(() => { window.scrollTo(x, y); document.body.style.minHeight = mh; }); }
 $("v1").addEventListener("click", e => {
   if (e.target.closest("[data-ket]")) return;
-  const sd = e.target.closest("[data-sd]"); if (sd) { const m = MARK[sd.dataset.id] = MARK[sd.dataset.id] || {}; m.st = m.st === sd.dataset.sd ? "" : sd.dataset.sd; m.kt = Date.now(); saveMarks(); renderAll(); return; }
+  const sd = e.target.closest("[data-sd]"); if (sd) { const m = MARK[sd.dataset.id] = MARK[sd.dataset.id] || {}; m.st = m.st === sd.dataset.sd ? "" : sd.dataset.sd; m.kt = Date.now(); saveMarks(); keepScroll(renderAll); return; }
   const o = e.target.closest("[data-oid]"); if (o) { openOrder(o.dataset.oid); return; }
   const c = e.target.closest("[data-courier]"); if (c) { openSheet("bw", { courier: c.dataset.courier === "Belum ditentukan" ? "Tidak diketahui" : c.dataset.courier }); return; }
   const b = e.target.closest("[data-box]"); if (b) openSheet(b.dataset.box); });
