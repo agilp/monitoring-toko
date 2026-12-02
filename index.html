@@ -796,7 +796,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
   <div class="sec">Rincian Penjualan</div>
   <div class="dash" id="sgrp"></div>
  </div>
- <div id="v3" class="hide"><div class="sec">Orderan</div><div class="card"><div class="pft"><h3 style="margin:0">Daftar Orderan <em id="od_cnt" style="font-style:normal;font-size:12px;color:var(--mute);font-weight:600"></em></h3><div><button type="button" id="od_add" class="pbtn">+ Tambah baris</button> <button type="button" id="od_paste" class="pbtn">Tempel banyak ID</button> <button type="button" id="od_add5" class="pbtn gh">+ 5 baris</button></div></div><p class="pfn" style="margin:0 0 10px">Isi kolom ID Orderan (boleh 8 digit terakhir saja), kolom lainnya terisi otomatis dari data Excel. Baris tersimpan dan tersinkron ke tim.</p><div class="tw" style="max-height:none"><div id="od_pp" class="hide" style="margin:10px 0"><textarea id="od_ta" rows="6" placeholder="Tempel ID orderan, satu per baris (atau dipisah spasi/koma)" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:10px;font:13px monospace"></textarea><div style="margin-top:6px"><button type="button" id="od_pok" class="pbtn">Masukkan ke tabel</button> <span id="od_pm" style="font-size:12px;color:var(--mute)"></span></div></div><div id="od_tb"></div></div></div></div>
+ <div id="v3" class="hide"><div class="sec">Orderan</div><div class="card"><div class="pft"><h3 style="margin:0">Daftar Orderan <em id="od_cnt" style="font-style:normal;font-size:12px;color:var(--mute);font-weight:600"></em></h3><div><button type="button" id="od_add" class="pbtn">+ Tambah baris</button> <button type="button" id="od_paste" class="pbtn">Tempel / hapus banyak ID</button> <button type="button" id="od_add5" class="pbtn gh">+ 5 baris</button></div></div><p class="pfn" style="margin:0 0 10px">Isi kolom ID Orderan (boleh 8 digit terakhir saja), kolom lainnya terisi otomatis dari data Excel. Baris tersimpan dan tersinkron ke tim.</p><div class="tw" style="max-height:none"><div id="od_pp" class="hide" style="margin:10px 0"><textarea id="od_ta" rows="6" placeholder="Tempel ID orderan, satu per baris (atau dipisah spasi/koma)" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:10px;font:13px monospace"></textarea><div style="margin-top:6px"><button type="button" id="od_pok" class="pbtn">Masukkan ke tabel</button> <button type="button" id="od_pdel" class="pbtn gh" style="color:var(--no)">Hapus ID ini dari tabel</button> <span id="od_pm" style="font-size:12px;color:var(--mute)"></span></div></div><div id="od_tb"></div></div></div></div>
  <div id="v4" class="hide"><div class="sec">Stok Barang</div><div class="card"><div class="pft"><h3 style="margin:0">Sisa Stok per Produk</h3></div><p class="pfn" style="margin:0 0 10px">Sisa stok = jumlah pembelian dikurangi jumlah orderan yang diisi di menu Orderan (pesanan dibatalkan tidak dihitung). Rata-rata beli = total nilai pembelian dibagi total jumlah beli. Rata-rata jual = pendapatan akhir (jumlah penyelesaian pembayaran dari Excel keuangan, sesuai ID orderan) dibagi jumlah barang yang sudah masuk laporan keuangan. Margin dihitung dari pesanan yang sudah masuk laporan keuangan; kolom ini terisi hanya untuk admin.</p><div class="tw" style="max-height:none"><div id="sk_tb"></div></div></div></div>
  <div id="v5" class="hide"><div class="sec">Pembelian</div>
  <div class="card prf"><h3 id="pfh">Tambah Catatan Produk</h3>
@@ -1397,6 +1397,15 @@ if ($("od_paste")) {
     const have = new Set(odRows().map(r => String(r.id).trim())), nw = ids.filter(x => !have.has(x));
     const t0 = Date.now(); nw.slice().reverse().forEach((id, i) => { MARK["ord_" + (t0 + i).toString(36) + Math.random().toString(36).slice(2, 5)] = { row: { id, ts: t0 + i } }; });
     saveMarks(); renderOrderan(); renderRekap(); $("od_ta").value = ""; $("od_pm").textContent = nw.length + " ID ditambahkan" + (ids.length - nw.length ? ", " + (ids.length - nw.length) + " sudah ada" : "") + ".";
+  });
+  $("od_pdel").addEventListener("click", () => {
+    const ids = [...new Set(($("od_ta").value.match(/\d{6,}/g) || []))]; if (!ids.length) { $("od_pm").textContent = "Tempel dulu ID yang mau dihapus."; return; }
+    const hit = k => { const v = String(MARK[k].row.id || "").trim(); return v && ids.some(x => v === x || (x.length >= 8 && v.length >= 8 && (x.endsWith(v) || v.endsWith(x)))); };
+    const ks = Object.keys(MARK).filter(k => k.startsWith("ord_") && MARK[k] && MARK[k].row && hit(k));
+    if (!ks.length) { $("od_pm").textContent = "Tidak ada ID yang cocok di tabel."; return; }
+    if (!confirm("Hapus " + ks.length + " baris dari menu Orderan?")) return;
+    ks.forEach(k => { MARK[k] = { row: null, del: 1 }; });
+    saveMarks(); renderOrderan(); renderRekap(); $("od_ta").value = ""; $("od_pm").textContent = ks.length + " baris dihapus.";
   });
 }
 if ($("od_add")) {
