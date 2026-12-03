@@ -957,7 +957,8 @@ const BOX = [
   { k: "b6", c: "#d94a63", t: "Pengiriman Paket Gagal", a: "#e8695a", g: "linear-gradient(135deg,#e0503f,#ff9d8f)", f: o => o.creason === "Pengiriman paket gagal" }];
 const BOXW = { k: "bw", t: "Menunggu Pengiriman dan Pengambilan", a: "#2f5fc4", live: true, f: o => BOX[0].f(o) || BOX[1].f(o) };
 const boxOf = o => BOX.find(x => x.f(o)) || BOX[4];
-const FS = ["Selesai", "Laporan Aplikasi", "Upload Bukti", "Barang Hilang", "Banding", "Konfirmasi Ekspedisi"];
+const gagalOut = o => o && o.status === "Dibatalkan" && o.creason === "Pengiriman paket gagal" && ((MARK[o.id] || {}).fs !== "Diterima penjual");
+const FS = ["Diterima penjual", "Selesai", "Laporan Aplikasi", "Upload Bukti", "Barang Hilang", "Banding", "Konfirmasi Ekspedisi"];
 const boxOrders = b => ORD.filter(o => b.f(o) && (b.live || inP(o))).sort((x, y) => b.live ? ((x.paid || x.created || 0) - (y.paid || y.created || 0)) : ((y.created || 0) - (x.created || 0)));
 
 function lineChart(pts) {
@@ -1423,7 +1424,7 @@ function renderStok() {
   pfRecs().forEach(r => { if (!r.p || r.s === "Dibatalkan") return; const e = P.get(r.p) || { p: r.p, bq: 0, bn: 0, oq: 0, os: 0, fq: 0 }; e.bq += +r.q || 0; e.bn += +r.n || 0; P.set(r.p, e); });
   const seen = new Set(), OM = []; odRows().forEach(r => { const o = odFind(r.id); if (o && !seen.has(o.id)) { seen.add(o.id); OM.push(o); } });
   const FN = new Map(); if (ADMIN && FIN && FIN.dr) finRows().forEach(f => FN.set(f.id, (FN.get(f.id) || 0) + (+f.net || 0)));
-  OM.forEach(o => { if (o.status === "Dibatalkan") return; const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(o.id);
+  OM.forEach(o => { if (gagalOut(o)) { (o.items || []).forEach(it => { const e = P.get(skKey(it.name)); if (e) e.oq += it.qty || 0; }); return; } if (o.status === "Dibatalkan") return; const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(o.id);
     its.forEach(it => { const e = P.get(skKey(it.name)); if (!e) return; e.oq += it.qty || 0;
       if (fin !== undefined) { e.fq += it.qty || 0; e.os += tot ? fin * (it.sales || 0) / tot : fin / its.length; } }); });
   const azK = t => String(t || "").normalize("NFKD").replace(/[^0-9A-Za-z]+/g, " ").trim().toLowerCase();
@@ -1458,7 +1459,7 @@ function renderGagal() {
   const fd = t => t ? new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
   const chip = (k, l, n, on, attr) => `<button type="button" ${attr}="${esc(k)}" class="${on ? "on" : ""}">${esc(l)}${n != null ? " (" + n + ")" : ""}</button>`;
   el.innerHTML = `<div class="card"><div class="pft"><h3 style="margin:0">Pesanan Pengantaran Gagal</h3></div>
-  <p class="pfn" style="margin:0 0 10px">Hanya ID yang ada di menu Orderan, disaring otomatis dari Excel pesanan TikTok (Cancel Reason "Pengiriman paket gagal"). Tidak perlu input manual. Status tindak lanjut dan keterangan tersinkron dengan kotak Pengiriman Paket Gagal di Dashboard.</p>
+  <p class="pfn" style="margin:0 0 10px">Hanya ID yang ada di menu Orderan, disaring otomatis dari Excel pesanan TikTok (Cancel Reason "Pengiriman paket gagal"). Tidak perlu input manual. Status tindak lanjut dan keterangan tersinkron dengan kotak Pengiriman Paket Gagal di Dashboard. Barang dianggap masih di luar stok sampai ditandai <b>Diterima penjual</b>; setelah itu otomatis kembali ke stok (menu Stok Barang dan Resume).</p>
   <div class="fchips" style="margin-bottom:8px">${[["", "Semua"], ["none", "Belum ditandai"]].concat(FS.map(x => [x, x])).map(([k, l]) => chip(k, l, cnt[k], PGFS === k, "data-pgfs")).join("")}</div>
   <input type="search" id="pg_q" placeholder="Cari order ID, resi, produk, kota, kurir" aria-label="Cari pesanan gagal" value="${esc(PGQ)}" style="width:100%;margin-bottom:8px">
   <div class="cnt" style="margin:0 2px 8px">${fmt.format(list.length)} pesanan · ${fmt.format(pcs)} pcs · ${rp(val)}</div>
@@ -1477,7 +1478,7 @@ const rsThumbs = names => { const u = [...new Set(names)].slice(0, 5); return u.
 function resumeData() {
   const P = new Map(); pfRecs().forEach(r => { if (!r.p || r.s === "Dibatalkan") return; const e = P.get(r.p) || { bq: 0, bn: 0, oq: 0 }; e.bq += +r.q || 0; e.bn += +r.n || 0; P.set(r.p, e); });
   const seen = new Set(), OM = []; odRows().forEach(r => { const o = odFind(r.id); if (o && !seen.has(o.id)) { seen.add(o.id); OM.push(o); } });
-  OM.forEach(o => { if (o.status === "Dibatalkan") return; (o.items || []).forEach(it => { const e = P.get(skKey(it.name)); if (e) e.oq += it.qty || 0; }); });
+  OM.forEach(o => { if (o.status === "Dibatalkan" && !gagalOut(o)) return; (o.items || []).forEach(it => { const e = P.get(skKey(it.name)); if (e) e.oq += it.qty || 0; }); });
   let beli = 0, stok = 0; const stl = []; P.forEach((e, p) => { beli += e.bn; const sisa = e.bq - e.oq, nv = sisa > 0 && e.bq ? sisa * e.bn / e.bq : 0; stok += nv; stl.push({ p, bq: e.bq, oq: e.oq, sisa, nv }); });
   const val = o => o.amount || o.sales || 0, live = OM.filter(o => o.status !== "Dibatalkan");
   const sum = f => live.filter(f).reduce((a, o) => a + val(o), 0), cnt = f => live.filter(f).length;
