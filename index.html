@@ -420,7 +420,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 .pbtn{font-size:14px;font-weight:800;padding:10px 20px;border-radius:12px;border:0;background:linear-gradient(135deg,#1d4ed8,#0e7490);color:#fff;cursor:pointer}
 .pbtn.gh{background:#fff;color:var(--mute);border:1.5px solid var(--line)}
 #pf_msg{font-size:12.5px;color:var(--mute)}.pfn{margin:10px 0 0;font-size:12px;color:var(--mute)}
-.pfak{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.pfak button{border:1.5px solid var(--c);background:#fff;color:#1f2937;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.pfak button i{width:10px;height:10px;border-radius:50%;background:var(--c)}.pfak button.on{background:var(--c);color:#fff}.pfak button.on i{background:#fff}.akb{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-weight:700;font-size:12px;white-space:nowrap;background:var(--c)}#pf_tb tr[style*="--c"] td:first-child{box-shadow:inset 4px 0 0 var(--c)}.pft{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}.pft select{width:auto;max-width:100%;min-width:200px}
+.pn>h3.pnt{cursor:pointer}.pn>h3.pnt:after{content:" ▾ minimize";font-size:11px;color:var(--mute);font-weight:500}.pn.pnmin>h3.pnt:after{content:" ▸ buka"}.pn.pnmin>:not(h3){display:none!important}.pfak{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.pfak button{border:1.5px solid var(--c);background:#fff;color:#1f2937;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.pfak button i{width:10px;height:10px;border-radius:50%;background:var(--c)}.pfak button.on{background:var(--c);color:#fff}.pfak button.on i{background:#fff}.akb{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-weight:700;font-size:12px;white-space:nowrap;background:var(--c)}#pf_tb tr[style*="--c"] td:first-child{box-shadow:inset 4px 0 0 var(--c)}.pft{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}.pft select{width:auto;max-width:100%;min-width:200px}
 #pf_sum{font-size:12.5px;color:var(--mute);margin-bottom:8px}#pf_sum b{color:var(--ink)}
 #pf_tb table{min-width:900px}#pf_tb td.l{min-width:180px}#pf_tb td{white-space:nowrap}#pf_tb td.l{white-space:normal}
 .pfx{font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--mute);cursor:pointer;margin:0 2px}.pfx.d{color:var(--no)}
@@ -816,7 +816,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
   <p class="pfn">Isi No. Pesanan yang ada di data Excel, maka produk, tanggal, jumlah, nilai, status, dan tanggal diterima terisi otomatis. Catatan ikut tersinkron ke tim.</p>
  </div>
  <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0;cursor:pointer" id="pf_tg">Daftar Catatan Produk <span id="pf_ti" style="font-size:12px;color:var(--mute)">▾ minimize</span></h3><select id="pf_f"></select></div><div id="pf_body"><div id="pf_ak" class="pfak"></div><div id="pf_sum"></div><div class="tw" style="max-height:none"><div id="pf_tb"></div></div></div></div>
- <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Rekap Pembelian Harian</h3></div><div class="tw" style="max-height:none"><div id="pf_rh"></div></div></div>
+ <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Rekap Pembelian Harian per Akun</h3></div><div class="tw" style="max-height:none"><div id="pf_rh"></div></div></div>
  <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Rekap Pembelian per Toko</h3></div><div class="tw" style="max-height:none"><div id="pf_rt"></div></div></div>
 </div>
  <div id="v7" class="hide"><div class="sec">Keuangan</div><div id="fin"></div></div>
@@ -1344,7 +1344,9 @@ function renderProduk() {
     : '<div class="empty">Belum ada catatan. Isi formulir di atas lalu tekan Simpan.</div>';
   const grp = (keyf, labf, head, srt) => { const m = new Map(); rows.forEach(r => { const k = keyf(r), e = m.get(k) || { k, c: 0, q: 0, n: 0 }; e.c++; e.q += +r.q || 0; e.n += +r.n || 0; m.set(k, e); });
     const L = [...m.values()]; if (srt) L.sort(srt); return L.length ? `<table class="tb"><thead><tr><th>No</th><th>${head}</th><th>Catatan</th><th>Jumlah</th><th>Nilai</th></tr></thead><tbody>` + L.map((e, i) => `<tr><td>${i + 1}</td><td class="l">${labf(e)}</td><td>${fmt.format(e.c)}</td><td>${fmt.format(e.q)}</td><td>${rp(e.n)}</td></tr>`).join("") + `</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(rows.length)}</td><td>${fmt.format(qty)}</td><td>${rp(val)}</td></tr></tfoot></table>` : '<div class="empty">Belum ada catatan.</div>'; };
-  $("pf_rh").innerHTML = grp(r => r.d || "", e => e.k ? pfD(e.k) : "-", "Tanggal");
+  { const dm = new Map(); rows.forEach(r => { const d = r.d || "", e = dm.get(d) || { d, c: 0, q: 0, n: 0, a: new Map() }; e.c++; e.q += +r.q || 0; e.n += +r.n || 0; const a = r.a || "", x = e.a.get(a) || { a, c: 0, q: 0, n: 0 }; x.c++; x.q += +r.q || 0; x.n += +r.n || 0; e.a.set(a, x); dm.set(d, e); });
+    const DL = [...dm.values()].sort((a, b) => b.d.localeCompare(a.d));
+    $("pf_rh").innerHTML = DL.length ? `<table class="tb"><thead><tr><th>No</th><th>Tanggal / Akun</th><th>Catatan</th><th>Jumlah</th><th>Nilai</th></tr></thead><tbody>` + DL.map((e, i) => `<tr style="background:#eef3fb;font-weight:700"><td>${i + 1}</td><td class="l">${e.d ? pfD(e.d) : "-"}</td><td>${fmt.format(e.c)}</td><td>${fmt.format(e.q)}</td><td>${rp(e.n)}</td></tr>` + [...e.a.values()].sort((a, b) => a.a.localeCompare(b.a, "id")).map(x => `<tr style="--c:${akCol(x.a)}"><td></td><td class="l" style="box-shadow:inset 4px 0 0 var(--c);padding-left:14px">${x.a ? `<span class="akb">${esc(x.a)}</span>` : "Tanpa akun"}</td><td>${fmt.format(x.c)}</td><td>${fmt.format(x.q)}</td><td>${rp(x.n)}</td></tr>`).join("")).join("") + `</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(rows.length)}</td><td>${fmt.format(qty)}</td><td>${rp(val)}</td></tr></tfoot></table>` : '<div class="empty">Belum ada catatan.</div>'; }
   $("pf_rt").innerHTML = grp(r => r.t || "", e => e.k ? (tkImg(e.k) ? `<span class="pft2" style="width:34px;height:34px;vertical-align:middle;margin-right:8px"><img src="${tkImg(e.k)}" alt=""></span>` : "") + esc(e.k) : "Tanpa toko", "Toko", (a, b) => !a.k - !b.k || a.k.localeCompare(b.k, "id"));
 }
 function pfClear() { PFEDIT = null; setTimeout(() => { $("pf_im") && ($("pf_im").innerHTML = pfThumb("", 52)); pfpSync(); }, 0); ["pf_p", "pf_d", "pf_b", "pf_q", "pf_n", "pf_o", "pf_r"].forEach(i => $(i).value = ""); pfSet("a", ""); pfSet("t", ""); $("pf_s").value = "Diproses"; $("pfh").textContent = "Tambah Catatan Produk"; $("pf_save").textContent = "Simpan"; $("pf_cancel").classList.add("hide"); }
@@ -2360,6 +2362,14 @@ document.addEventListener("click",e=>{if(e.target.closest("#pf_tg")){const b=doc
 const k=e.target.closest("[data-pak]");if(k){window.PFAK=k.dataset.pak;try{renderAll()}catch(x){}}});
 document.addEventListener("DOMContentLoaded",()=>{let m="";try{m=localStorage.getItem("pf_min")}catch(e){}pfMin(!!m);});
 })();
+</script>
+<script>
+(function(){let M={};try{M=JSON.parse(localStorage.getItem("pn_min")||"{}")}catch(e){}
+const key=h=>(h.firstChild&&h.firstChild.nodeType===3?h.firstChild.nodeValue:h.textContent).trim();
+function apply(){document.querySelectorAll(".pn>h3").forEach(h=>{const k=key(h);if(!/^Daftar Pesanan/.test(k))return;h.classList.add("pnt");h.parentElement.classList.toggle("pnmin",!!M[k]);});}
+let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;apply();});}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",e=>{const h=e.target.closest(".pn>h3.pnt");if(!h)return;e.stopPropagation();const k=key(h);M[k]=!M[k];try{localStorage.setItem("pn_min",JSON.stringify(M))}catch(x){}apply();},true);
+document.addEventListener("DOMContentLoaded",apply);})();
 </script>
 </body>
 </html>
