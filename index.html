@@ -813,6 +813,13 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
    <label>Tanggal Diterima<input type="date" id="pf_r"></label>
   </div>
   <div class="pfb"><button type="button" id="pf_save" class="pbtn">Simpan</button><button type="button" id="pf_cancel" class="pbtn gh hide">Batal ubah</button><span id="pf_msg"></span></div>
+  <div class="pfb" style="margin-top:6px"><button type="button" id="pf_imb" class="pbtn gh">📋 Impor banyak catatan</button></div>
+  <div id="pf_imp" class="hide" style="margin-top:8px;border:1.5px dashed var(--line);border-radius:12px;padding:10px">
+   <p class="pfn" style="margin:0 0 6px">Tempel teks impor dari Claude, satu catatan per baris:<br><code>Produk | Tanggal | Jumlah | Nilai | No. Pesanan | Akun | Toko | Status | Tgl Diterima</code><br>Tanggal boleh 2026-12-05 atau 5/12/2026. Kolom yang kosong boleh dilewati.</p>
+   <textarea id="pf_imt" rows="6" style="width:100%;font-size:12px" placeholder="Gulaku Hijau Premium 1 Kg | 2026-12-05 | 10 | 165000 | 2612051234 | Akun A | Alfamart Sunter | Diproses"></textarea>
+   <div class="pfb" style="margin-top:6px"><button type="button" id="pf_imc" class="pbtn gh">Cek</button><button type="button" id="pf_ims" class="pbtn hide">Simpan semua</button><span id="pf_imm"></span></div>
+   <div id="pf_imv" class="tw" style="max-height:none"></div>
+  </div>
   <p class="pfn">Isi No. Pesanan yang ada di data Excel, maka produk, tanggal, jumlah, nilai, status, dan tanggal diterima terisi otomatis. Catatan ikut tersinkron ke tim.</p>
  </div>
  <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0;cursor:pointer" id="pf_tg">Daftar Catatan Produk <span id="pf_ti" style="font-size:12px;color:var(--mute)">▾ minimize</span></h3><select id="pf_f"></select></div><div id="pf_body"><div id="pf_ak" class="pfak"></div><div id="pf_sum"></div><div class="tw" style="max-height:none"><div id="pf_tb"></div></div></div></div>
@@ -1369,6 +1376,29 @@ if ($("pf_o")) {
     const k = PFEDIT || "rec_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     MARK[k] = { rec: { p: $("pf_p").value, d: $("pf_d").value, q: +$("pf_q").value || 0, n: +$("pf_n").value || 0, o: $("pf_o").value.trim(), a: pfGet("a"), t: pfGet("t"), s: $("pf_s").value, r: $("pf_r").value, ts: Date.now() } };
     const keepA = pfGet("a"), keepT = pfGet("t"); saveMarks(); pfClear(); renderProduk(); pfSet("a", keepA); pfSet("t", keepT); $("pf_msg").textContent = "Tersimpan."; renderProduk();
+  });
+  let PFIMP = [];
+  const pfImDate = t => { t = String(t || "").trim(); let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t); if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0"); m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/.exec(t); if (m) return (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0"); return ""; };
+  const pfImNum = t => +String(t || "").replace(/[^0-9,-]/g, "").replace(",", ".") || 0;
+  const pfImStat = t => { const v = String(t || "").trim().toLowerCase(); return ["Diproses", "Dikirim", "Diterima", "Selesai", "Dibatalkan"].find(x => x.toLowerCase() === v) || "Diproses"; };
+  $("pf_imb").addEventListener("click", () => $("pf_imp").classList.toggle("hide"));
+  $("pf_imc").addEventListener("click", () => {
+    const prods = [...$("pf_p").options].map(o => o.value).filter(Boolean), low = new Map(prods.map(x => [x.toLowerCase(), x]));
+    const old = pfRecs(), sig = r => [r.p, r.d, r.q, r.n, r.o || "", r.a || ""].join("|");
+    const have = new Set(old.map(sig));
+    PFIMP = String($("pf_imt").value || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && l.includes("|")).map(l => { const c = l.split("|").map(x => x.trim());
+      const pIn = c[0] || "", p = low.get(pIn.toLowerCase()) || prods.find(x => x.toLowerCase().startsWith(pIn.toLowerCase())) || pIn;
+      const r = { p, d: pfImDate(c[1]), q: pfImNum(c[2]), n: pfImNum(c[3]), o: c[4] || "", a: c[5] || "", t: c[6] || "", s: pfImStat(c[7]), r: pfImDate(c[8]) };
+      r.err = !r.p ? "produk kosong" : !r.d ? "tanggal salah" : have.has(sig(r)) ? "sudah ada" : ""; r.warn = r.p && !low.has(r.p.toLowerCase()) ? "produk baru" : ""; return r; });
+    const ok = PFIMP.filter(r => !r.err);
+    $("pf_imv").innerHTML = PFIMP.length ? `<table class="tb"><thead><tr><th>No</th><th>Produk</th><th>Tanggal</th><th>Jml</th><th>Nilai</th><th>No. Pesanan</th><th>Akun</th><th>Toko</th><th>Status</th><th>Cek</th></tr></thead><tbody>` + PFIMP.map((r, i) => `<tr${r.err ? ' style="opacity:.5"' : ""}><td>${i + 1}</td><td class="l">${esc(r.p)}</td><td>${pfD(r.d)}</td><td>${fmt.format(r.q)}</td><td>${rp(r.n)}</td><td>${esc(r.o || "-")}</td><td>${esc(r.a || "-")}</td><td>${esc(r.t || "-")}</td><td>${esc(r.s)}</td><td style="color:${r.err ? "#dc2626" : r.warn ? "#d97706" : "#059669"};font-weight:700">${r.err || r.warn || "OK"}</td></tr>`).join("") + `</tbody><tfoot><tr><td></td><td class="l">TOTAL siap simpan</td><td></td><td>${fmt.format(ok.reduce((a, r) => a + r.q, 0))}</td><td>${rp(ok.reduce((a, r) => a + r.n, 0))}</td><td colspan="5"></td></tr></tfoot></table>` : "";
+    $("pf_imm").textContent = PFIMP.length ? `${ok.length} siap disimpan, ${PFIMP.length - ok.length} dilewati.` : "Tidak ada baris yang terbaca.";
+    $("pf_ims").classList.toggle("hide", !ok.length);
+  });
+  $("pf_ims").addEventListener("click", () => {
+    const ok = PFIMP.filter(r => !r.err); if (!ok.length) return;
+    ok.forEach((r, i) => { const k = "rec_" + Date.now().toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 5); MARK[k] = { rec: { p: r.p, d: r.d, q: r.q, n: r.n, o: r.o, a: r.a, t: r.t, s: r.s, r: r.r, ts: Date.now() + i } }; });
+    saveMarks(); PFIMP = []; $("pf_imt").value = ""; $("pf_imv").innerHTML = ""; $("pf_ims").classList.add("hide"); $("pf_imm").textContent = ok.length + " catatan tersimpan."; renderProduk();
   });
   $("pf_tb").addEventListener("click", e => {
     const d = e.target.closest("[data-pd]"); if (d) { if (confirm("Hapus catatan ini?")) { MARK[d.dataset.pd] = { rec: null, del: 1 }; saveMarks(); renderProduk(); } return; }
