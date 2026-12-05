@@ -420,7 +420,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 .pbtn{font-size:14px;font-weight:800;padding:10px 20px;border-radius:12px;border:0;background:linear-gradient(135deg,#1d4ed8,#0e7490);color:#fff;cursor:pointer}
 .pbtn.gh{background:#fff;color:var(--mute);border:1.5px solid var(--line)}
 #pf_msg{font-size:12.5px;color:var(--mute)}.pfn{margin:10px 0 0;font-size:12px;color:var(--mute)}
-.pft{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}.pft select{width:auto;max-width:100%;min-width:200px}
+.pfak{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.pfak button{border:1.5px solid var(--c);background:#fff;color:#1f2937;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.pfak button i{width:10px;height:10px;border-radius:50%;background:var(--c)}.pfak button.on{background:var(--c);color:#fff}.pfak button.on i{background:#fff}.akb{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-weight:700;font-size:12px;white-space:nowrap;background:var(--c)}#pf_tb tr[style*="--c"] td:first-child{box-shadow:inset 4px 0 0 var(--c)}.pft{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}.pft select{width:auto;max-width:100%;min-width:200px}
 #pf_sum{font-size:12.5px;color:var(--mute);margin-bottom:8px}#pf_sum b{color:var(--ink)}
 #pf_tb table{min-width:900px}#pf_tb td.l{min-width:180px}#pf_tb td{white-space:nowrap}#pf_tb td.l{white-space:normal}
 .pfx{font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--mute);cursor:pointer;margin:0 2px}.pfx.d{color:var(--no)}
@@ -815,7 +815,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
   <div class="pfb"><button type="button" id="pf_save" class="pbtn">Simpan</button><button type="button" id="pf_cancel" class="pbtn gh hide">Batal ubah</button><span id="pf_msg"></span></div>
   <p class="pfn">Isi No. Pesanan yang ada di data Excel, maka produk, tanggal, jumlah, nilai, status, dan tanggal diterima terisi otomatis. Catatan ikut tersinkron ke tim.</p>
  </div>
- <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Daftar Catatan Produk</h3><select id="pf_f"></select></div><div id="pf_sum"></div><div class="tw" style="max-height:none"><div id="pf_tb"></div></div></div>
+ <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0;cursor:pointer" id="pf_tg">Daftar Catatan Produk <span id="pf_ti" style="font-size:12px;color:var(--mute)">▾ minimize</span></h3><select id="pf_f"></select></div><div id="pf_body"><div id="pf_ak" class="pfak"></div><div id="pf_sum"></div><div class="tw" style="max-height:none"><div id="pf_tb"></div></div></div></div>
  <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Rekap Pembelian Harian</h3></div><div class="tw" style="max-height:none"><div id="pf_rh"></div></div></div>
  <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Rekap Pembelian per Toko</h3></div><div class="tw" style="max-height:none"><div id="pf_rt"></div></div></div>
 </div>
@@ -1332,11 +1332,15 @@ function renderProduk() {
   if (!$("pf_ol").children.length) $("pf_ol").innerHTML = ORD.slice(0, 400).map(o => `<option value="${esc(o.id)}">`).join("");
   if (PFSEL && !prods.includes(PFSEL)) PFSEL = "";
   pfOpts($("pf_f"), prods.filter(p => recs.some(r => r.p === p)), "Semua produk", PFSEL);
-  const rows = recs.filter(r => !PFSEL || r.p === PFSEL).sort((a, b) => (b.d || "").localeCompare(a.d || "") || b.ts - a.ts);
+  const AKC = ["#2563eb","#db2777","#059669","#d97706","#7c3aed","#dc2626","#0891b2","#65a30d","#475569"], akL = [...new Set(recs.map(r => r.a || "").filter(Boolean))].sort((a, b) => a.localeCompare(b, "id")), akCol = a => a ? AKC[akL.indexOf(a) % AKC.length] : "#9ca3af";
+  if (window.PFAK && !akL.includes(PFAK)) PFAK = "";
+  const base = recs.filter(r => !PFSEL || r.p === PFSEL);
+  $("pf_ak").innerHTML = akL.length ? `<button type="button" data-pak="" class="${!window.PFAK ? "on" : ""}" style="--c:#334155"><i></i>Semua akun</button>` + akL.map(a => { const L = base.filter(r => r.a === a); return `<button type="button" data-pak="${esc(a)}" class="${window.PFAK === a ? "on" : ""}" style="--c:${akCol(a)}"><i></i>${esc(a)} · ${fmt.format(L.length)} catatan · ${rp(L.reduce((x, r) => x + (+r.n || 0), 0))}</button>`; }).join("") : "";
+  const rows = base.filter(r => !window.PFAK || r.a === PFAK).sort((a, b) => (b.d || "").localeCompare(a.d || "") || b.ts - a.ts);
   const qty = rows.reduce((a, r) => a + (+r.q || 0), 0), val = rows.reduce((a, r) => a + (+r.n || 0), 0);
   $("pf_sum").innerHTML = `<b>${fmt.format(rows.length)}</b> catatan, jumlah <b>${fmt.format(qty)}</b>, nilai <b>${rp(val)}</b>`;
   $("pf_tb").innerHTML = rows.length ? `<table class="tb"><thead><tr><th>Produk</th><th>Tanggal</th><th>Jumlah</th><th>Nilai</th><th>No. Pesanan</th><th>Akun</th><th>Toko</th><th>Status</th><th>Tanggal Diterima</th><th></th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td class="l"><div class="pfc">${pfThumb(r.p, 46)}<span>${esc(r.p)}</span></div></td><td>${pfD(r.d)}</td><td>${fmt.format(+r.q || 0)}</td><td>${rp(+r.n || 0)}</td><td>${esc(r.o || "-")}</td><td>${esc(r.a || "-")}</td><td>${r.t && tkImg(r.t) ? `<span class="pft2" style="width:40px;height:40px" title="${esc(r.t)}"><img src="${tkImg(r.t)}" alt="${esc(r.t)}" loading="lazy"></span>` : esc(r.t || "-")}</td><td>${esc(r.s || "-")}</td><td>${pfD(r.r)}</td><td><button type="button" class="pfx" data-pe="${esc(r.k)}">Ubah</button><button type="button" class="pfx d" data-pd="${esc(r.k)}">Hapus</button></td></tr>`).join("") + `</tbody><tfoot><tr><td class="l">TOTAL</td><td></td><td>${fmt.format(qty)}</td><td>${rp(val)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tfoot></table>`
+    rows.map(r => `<tr style="--c:${akCol(r.a)}"><td class="l"><div class="pfc">${pfThumb(r.p, 46)}<span>${esc(r.p)}</span></div></td><td>${pfD(r.d)}</td><td>${fmt.format(+r.q || 0)}</td><td>${rp(+r.n || 0)}</td><td>${esc(r.o || "-")}</td><td>${r.a ? `<span class="akb">${esc(r.a)}</span>` : "-"}</td><td>${r.t && tkImg(r.t) ? `<span class="pft2" style="width:40px;height:40px" title="${esc(r.t)}"><img src="${tkImg(r.t)}" alt="${esc(r.t)}" loading="lazy"></span>` : esc(r.t || "-")}</td><td>${esc(r.s || "-")}</td><td>${pfD(r.r)}</td><td><button type="button" class="pfx" data-pe="${esc(r.k)}">Ubah</button><button type="button" class="pfx d" data-pd="${esc(r.k)}">Hapus</button></td></tr>`).join("") + `</tbody><tfoot><tr><td class="l">TOTAL</td><td></td><td>${fmt.format(qty)}</td><td>${rp(val)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tfoot></table>`
     : '<div class="empty">Belum ada catatan. Isi formulir di atas lalu tekan Simpan.</div>';
   const grp = (keyf, labf, head, srt) => { const m = new Map(); rows.forEach(r => { const k = keyf(r), e = m.get(k) || { k, c: 0, q: 0, n: 0 }; e.c++; e.q += +r.q || 0; e.n += +r.n || 0; m.set(k, e); });
     const L = [...m.values()]; if (srt) L.sort(srt); return L.length ? `<table class="tb"><thead><tr><th>No</th><th>${head}</th><th>Catatan</th><th>Jumlah</th><th>Nilai</th></tr></thead><tbody>` + L.map((e, i) => `<tr><td>${i + 1}</td><td class="l">${labf(e)}</td><td>${fmt.format(e.c)}</td><td>${fmt.format(e.q)}</td><td>${rp(e.n)}</td></tr>`).join("") + `</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(rows.length)}</td><td>${fmt.format(qty)}</td><td>${rp(val)}</td></tr></tfoot></table>` : '<div class="empty">Belum ada catatan.</div>'; };
@@ -2348,6 +2352,14 @@ load(); rebuild(); renderAll(); bootRemote();
     setTimeout(run, 400);
   }
 }
+</script>
+<script>
+(function(){let PFAK0="";window.PFAK="";
+function pfMin(m){const b=document.getElementById("pf_body"),t=document.getElementById("pf_ti");if(!b)return;b.style.display=m?"none":"";t.textContent=m?"▸ buka":"▾ minimize";try{localStorage.setItem("pf_min",m?"1":"")}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("#pf_tg")){const b=document.getElementById("pf_body");pfMin(b.style.display!=="none");return;}
+const k=e.target.closest("[data-pak]");if(k){window.PFAK=k.dataset.pak;try{renderAll()}catch(x){}}});
+document.addEventListener("DOMContentLoaded",()=>{let m="";try{m=localStorage.getItem("pf_min")}catch(e){}pfMin(!!m);});
+})();
 </script>
 </body>
 </html>
