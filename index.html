@@ -1310,7 +1310,7 @@ const pfD = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); return m 
 const pfIso = t => t ? new Date(t).toISOString().slice(0, 10) : "";
 const pfName = o => String(o.items && o.items[0] ? o.items[0].name : (o.name || "")).split(/\s+-\s+|,|\s\|\s/)[0].trim();
 let PFIM = null, PFIMN = -1;
-function pfImg(p) { if (PFIM === null || PFIMN !== ORD.length + Object.keys(IMG).length) { PFIM = {}; PFIMN = ORD.length + Object.keys(IMG).length; ORD.forEach(o => (o.items || []).forEach(it => { const u = IMG[it.name], k = String(it.name || "").split(/\s+-\s+|,|\s\|\s/)[0].trim(); if (u && !PFIM[k]) PFIM[k] = u; })); } return PFIM[p] || ""; }
+function pfImg(p) { if (PFIM === null || PFIMN !== ORD.length + Object.keys(IMG).length) { PFIM = {}; PFIMN = ORD.length + Object.keys(IMG).length; ORD.forEach(o => (o.items || []).forEach(it => { const u = IMG[it.name], k = String(it.name || "").split(/\s+-\s+|,|\s\|\s/)[0].trim(); if (u && !PFIM[k]) PFIM[k] = u; })); } return PFIM[p] || IMG[p] || ""; }
 const pfThumb = (p, w) => { const u = pfImg(p); return `<span class="pft2${u ? "" : " e"}" style="width:${w}px;height:${w}px">${u ? `<img src="${u}" alt="" loading="lazy">` : CAM}</span>`; };
 const pfXProds = () => Object.keys(MARK).filter(k => k.startsWith("prod_") && MARK[k] && MARK[k].prod).map(k => MARK[k].prod);
 function pfProducts() { const set = new Set(); ORD.forEach(o => { const n = pfName(o); if (n) set.add(n); }); pfXProds().forEach(n => set.add(n)); pfRecs().forEach(r => r.p && set.add(r.p)); return [...set].sort((a, b) => a.localeCompare(b, "id")); }
@@ -1960,7 +1960,7 @@ let IQ = "";
 function renderImgs() {
   if (!ADMIN || !$("imglist")) return; renderTokoImgs();
   $("kfp").innerHTML = IMG.__kurir ? `<img src="${IMG.__kurir}" alt="">` : CAM; $("kfp").classList.toggle("e", !IMG.__kurir);
-  const m = new Map(); DB.forEach(r => { if (r.name && !m.has(r.name)) m.set(r.name, 0); });
+  const m = new Map(); DB.forEach(r => { if (r.name && !m.has(r.name)) m.set(r.name, 0); }); try { pfXProds().forEach(n => { if (n && !m.has(n)) m.set(n, 0); }); pfRecs().forEach(r => { if (r.p && !m.has(r.p) && ![...m.keys()].some(k => skKey(k) === r.p)) m.set(r.p, 0); }); } catch (e) {}
   const names = [...m.keys()].sort((a, b) => a.localeCompare(b, "id")), q = IQ.toLowerCase().trim(), have = names.filter(n => IMG[n]).length;
   const list = names.filter(n => !q || n.toLowerCase().includes(q));
   $("imglist").innerHTML = `<div class="cnt" style="margin-bottom:4px">${fmt.format(names.length)} produk unik, ${fmt.format(have)} sudah ada gambar</div>` +
