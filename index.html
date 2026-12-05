@@ -820,6 +820,12 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
    <div class="pfb" style="margin-top:6px"><button type="button" id="pf_imc" class="pbtn gh">Cek</button><button type="button" id="pf_ims" class="pbtn hide">Simpan semua</button><span id="pf_imm"></span></div>
    <div id="pf_imv" class="tw" style="max-height:none"></div>
   </div>
+  <div class="pfb" style="margin-top:6px"><button type="button" id="pf_kmb" class="pbtn gh">⚙ Kelola produk, akun &amp; toko</button></div>
+  <div id="pf_km" class="hide" style="margin-top:8px;border:1.5px dashed var(--line);border-radius:12px;padding:10px">
+   <b style="font-size:13px">Tambah produk baru</b>
+   <div class="pfb" style="margin:4px 0 10px"><input type="text" id="pf_npi" placeholder="mis. Rosebrand 220 ml 1 Gelas" autocomplete="off" style="flex:1;min-width:200px"><button type="button" id="pf_npg" class="pbtn">Tambah</button></div>
+   <div id="pf_kmv"></div><span id="pf_kmm" style="font-size:12px"></span>
+  </div>
   <p class="pfn">Isi No. Pesanan yang ada di data Excel, maka produk, tanggal, jumlah, nilai, status, dan tanggal diterima terisi otomatis. Catatan ikut tersinkron ke tim.</p>
  </div>
  <div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0;cursor:pointer" id="pf_tg">Daftar Catatan Produk <span id="pf_ti" style="font-size:12px;color:var(--mute)">▾ minimize</span></h3><select id="pf_f"></select></div><div id="pf_body"><div id="pf_ak" class="pfak"></div><div id="pf_sum"></div><div class="tw" style="max-height:none"><div id="pf_tb"></div></div></div></div>
@@ -1306,7 +1312,8 @@ const pfName = o => String(o.items && o.items[0] ? o.items[0].name : (o.name || 
 let PFIM = null, PFIMN = -1;
 function pfImg(p) { if (PFIM === null || PFIMN !== ORD.length + Object.keys(IMG).length) { PFIM = {}; PFIMN = ORD.length + Object.keys(IMG).length; ORD.forEach(o => (o.items || []).forEach(it => { const u = IMG[it.name], k = String(it.name || "").split(/\s+-\s+|,|\s\|\s/)[0].trim(); if (u && !PFIM[k]) PFIM[k] = u; })); } return PFIM[p] || ""; }
 const pfThumb = (p, w) => { const u = pfImg(p); return `<span class="pft2${u ? "" : " e"}" style="width:${w}px;height:${w}px">${u ? `<img src="${u}" alt="" loading="lazy">` : CAM}</span>`; };
-function pfProducts() { const set = new Set(); ORD.forEach(o => { const n = pfName(o); if (n) set.add(n); }); pfRecs().forEach(r => r.p && set.add(r.p)); return [...set].sort((a, b) => a.localeCompare(b, "id")); }
+const pfXProds = () => Object.keys(MARK).filter(k => k.startsWith("prod_") && MARK[k] && MARK[k].prod).map(k => MARK[k].prod);
+function pfProducts() { const set = new Set(); ORD.forEach(o => { const n = pfName(o); if (n) set.add(n); }); pfXProds().forEach(n => set.add(n)); pfRecs().forEach(r => r.p && set.add(r.p)); return [...set].sort((a, b) => a.localeCompare(b, "id")); }
 function pfOpts(sel, list, first, cur) { sel.innerHTML = (first ? `<option value="">${first}</option>` : "") + list.map(x => `<option value="${esc(x)}"${x === cur ? " selected" : ""}>${esc(x)}</option>`).join(""); }
 const pfGet = k => { const v = $("pf_" + k).value; return v === "__new" ? $("pf_" + k + "2").value.trim() : v; };
 function pfSet(k, v) { const sel = $("pf_" + k); v = v || ""; if (v && ![...sel.options].some(o => o.value === v)) { const op = document.createElement("option"); op.value = op.textContent = v; sel.insertBefore(op, sel.lastElementChild); } sel.value = v; $("pf_" + k + "2").value = ""; $("pf_" + k + "2").classList.add("hide"); }
@@ -1402,6 +1409,24 @@ if ($("pf_o")) {
     const ok = PFIMP.filter(r => !r.err); if (!ok.length) return;
     ok.forEach((r, i) => { const k = "rec_" + Date.now().toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 5); MARK[k] = { rec: { p: r.p, d: r.d, q: r.q, n: r.n, o: r.o, a: r.a, t: r.t, s: r.s, r: r.r, ts: Date.now() + i } }; });
     saveMarks(); PFIMP = []; $("pf_imt").value = ""; $("pf_imv").innerHTML = ""; $("pf_ims").classList.add("hide"); $("pf_imm").textContent = ok.length + " catatan tersimpan."; renderProduk();
+  });
+  const pfKm = () => {
+    const recs = pfRecs(), cnt = (k, v) => recs.filter(r => (r[k] || "") === v).length;
+    const sec = (k, lbl) => { const L = [...new Set(recs.map(r => r[k]).filter(Boolean))].sort((x, y) => x.localeCompare(y, "id"));
+      return `<b style="font-size:13px">${lbl}</b><table class="tb" style="margin:4px 0 10px"><thead><tr><th>Nama</th><th>Catatan</th><th>Gabung ke</th><th></th></tr></thead><tbody>` + (L.map(v => `<tr><td class="l">${esc(v)}</td><td>${fmt.format(cnt(k, v))}</td><td><select data-kmto="${k}" data-v="${esc(v)}"><option value="">– pilih –</option>${L.filter(x => x !== v).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select></td><td style="white-space:nowrap"><button type="button" class="pbtn gh" data-kmgo="${k}" data-v="${esc(v)}">Gabung</button> <button type="button" class="pbtn gh" style="color:#dc2626" data-kmdel="${k}" data-v="${esc(v)}">Hapus nama</button></td></tr>`).join("") || '<tr><td colspan="4">Belum ada.</td></tr>') + `</tbody></table>`; };
+    const XP = Object.keys(MARK).filter(k => k.startsWith("prod_") && MARK[k] && MARK[k].prod);
+    $("pf_kmv").innerHTML = (XP.length ? `<b style="font-size:13px">Produk tambahan</b><table class="tb" style="margin:4px 0 10px"><tbody>${XP.map(k => `<tr><td class="l">${esc(MARK[k].prod)}</td><td>${fmt.format(recs.filter(r => r.p === MARK[k].prod).length)} catatan</td><td><button type="button" class="pbtn gh" style="color:#dc2626" data-kmpdel="${k}">Hapus</button></td></tr>`).join("")}</tbody></table>` : "") + sec("a", "Nama akun") + sec("t", "Nama toko");
+  };
+  const pfRen = (k, from, to) => { let n = 0; pfRecs().forEach(r => { if ((r[k] || "") === from) { const o = Object.assign({}, MARK[r.k].rec); o[k] = to; MARK[r.k] = { rec: o }; n++; } }); return n; };
+  $("pf_kmb").addEventListener("click", () => { $("pf_km").classList.toggle("hide"); pfKm(); });
+  $("pf_npg").addEventListener("click", () => { const v = $("pf_npi").value.trim().replace(/\s+/g, " "); if (!v) return; if (pfProducts().some(x => x.toLowerCase() === v.toLowerCase())) { $("pf_kmm").textContent = "Produk itu sudah ada."; return; }
+    MARK["prod_" + Date.now().toString(36)] = { prod: v }; saveMarks(); $("pf_npi").value = ""; $("pf_kmm").textContent = `Produk "${v}" ditambahkan.`; renderProduk(); pfKm(); });
+  $("pf_km").addEventListener("click", e => {
+    const g = e.target.closest("[data-kmgo]"), d = e.target.closest("[data-kmdel]"), pd = e.target.closest("[data-kmpdel]");
+    if (g) { const k = g.dataset.kmgo, v = g.dataset.v, sel = [...$("pf_km").querySelectorAll("[data-kmto]")].find(x => x.dataset.kmto === k && x.dataset.v === v), to = sel && sel.value; if (!to) { $("pf_kmm").textContent = "Pilih dulu nama tujuan di kolom Gabung ke."; return; }
+      if (!confirm(`Ganti semua "${v}" menjadi "${to}"?`)) return; const n = pfRen(k, v, to); saveMarks(); $("pf_kmm").textContent = `${n} catatan diganti ke "${to}".`; renderProduk(); pfKm(); }
+    if (d) { const k = d.dataset.kmdel, v = d.dataset.v; if (!confirm(`Hapus nama "${v}"? Catatannya tetap ada, kolom ${k === "a" ? "akun" : "toko"} jadi kosong.`)) return; const n = pfRen(k, v, ""); saveMarks(); $("pf_kmm").textContent = `Nama "${v}" dihapus dari ${n} catatan.`; renderProduk(); pfKm(); }
+    if (pd) { const k = pd.dataset.kmpdel; MARK[k] = { prod: null, del: 1 }; saveMarks(); $("pf_kmm").textContent = "Produk tambahan dihapus."; renderProduk(); pfKm(); }
   });
   $("pf_tb").addEventListener("click", e => {
     const d = e.target.closest("[data-pd]"); if (d) { if (confirm("Hapus catatan ini?")) { MARK[d.dataset.pd] = { rec: null, del: 1 }; saveMarks(); renderProduk(); } return; }
