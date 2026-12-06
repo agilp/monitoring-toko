@@ -796,7 +796,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
   <div class="sec">Rincian Penjualan</div>
   <div class="dash" id="sgrp"></div>
  </div>
- <div id="v3" class="hide"><div class="sec">Orderan</div><div class="card"><div class="pft"><h3 style="margin:0">Daftar Orderan <em id="od_cnt" style="font-style:normal;font-size:12px;color:var(--mute);font-weight:600"></em></h3><div><button type="button" id="od_add" class="pbtn">+ Tambah baris</button> <button type="button" id="od_paste" class="pbtn">Tempel / hapus banyak ID</button> <button type="button" id="od_add5" class="pbtn gh">+ 5 baris</button></div></div><p class="pfn" style="margin:0 0 10px">Isi kolom ID Orderan (boleh 8 digit terakhir saja), kolom lainnya terisi otomatis dari data Excel. Baris tersimpan dan tersinkron ke tim.</p><div class="tw" style="max-height:none"><div id="od_pp" class="hide" style="margin:10px 0"><textarea id="od_ta" rows="6" placeholder="Tempel ID orderan, satu per baris (atau dipisah spasi/koma)" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:10px;font:13px monospace"></textarea><div style="margin-top:6px"><button type="button" id="od_pok" class="pbtn">Masukkan ke tabel</button> <button type="button" id="od_pdel" class="pbtn gh" style="color:var(--no)">Hapus ID ini dari tabel</button> <span id="od_pm" style="font-size:12px;color:var(--mute)"></span></div></div><div id="od_tb"></div></div></div></div>
+ <div id="v3" class="hide"><div class="sec">Orderan</div><div class="card"><div class="pft"><h3 style="margin:0">Daftar Orderan <em id="od_cnt" style="font-style:normal;font-size:12px;color:var(--mute);font-weight:600"></em></h3><div><button type="button" id="od_add" class="pbtn">+ Tambah baris</button> <button type="button" id="od_paste" class="pbtn">Tempel / hapus banyak ID</button> <button type="button" id="od_add5" class="pbtn gh">+ 5 baris</button></div></div><p class="pfn" style="margin:0 0 10px">Isi kolom ID Orderan (boleh 8 digit terakhir saja), kolom lainnya terisi otomatis dari data Excel. Baris tersimpan dan tersinkron ke tim.</p><div id="od_auto"></div><div class="tw" style="max-height:none"><div id="od_pp" class="hide" style="margin:10px 0"><textarea id="od_ta" rows="6" placeholder="Tempel ID orderan, satu per baris (atau dipisah spasi/koma)" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:10px;font:13px monospace"></textarea><div style="margin-top:6px"><button type="button" id="od_pok" class="pbtn">Masukkan ke tabel</button> <button type="button" id="od_pdel" class="pbtn gh" style="color:var(--no)">Hapus ID ini dari tabel</button> <span id="od_pm" style="font-size:12px;color:var(--mute)"></span></div></div><div id="od_tb"></div></div></div></div>
  <div id="v4" class="hide"><div class="sec">Stok Barang</div><div class="card"><div class="pft"><h3 style="margin:0">Sisa Stok per Produk</h3></div><p class="pfn" style="margin:0 0 10px">Sisa stok = jumlah pembelian dikurangi jumlah orderan yang diisi di menu Orderan (pesanan dibatalkan tidak dihitung). Rata-rata beli = total nilai pembelian dibagi total jumlah beli. Rata-rata jual = pendapatan akhir (jumlah penyelesaian pembayaran dari Excel keuangan, sesuai ID orderan) dibagi jumlah barang yang sudah masuk laporan keuangan. Margin dihitung dari pesanan yang sudah masuk laporan keuangan; kolom ini terisi hanya untuk admin.</p><div class="tw" style="max-height:none"><div id="sk_tb"></div></div></div><div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">🗂️ Galeri Stok</h3><input type="search" id="sk_gq" placeholder="Cari produk…" style="max-width:220px"></div><div id="sk_gf" class="pfak"></div><div id="sk_gr" class="skg"></div></div></div>
  <div id="v5" class="hide"><div class="sec">Pembelian</div>
  <div class="card prf"><h3 id="pfh">Tambah Catatan Produk</h3>
@@ -1447,6 +1447,9 @@ if ($("pf_o")) {
 const odRows = () => Object.keys(MARK).filter(k => k.startsWith("ord_") && MARK[k].row).map(k => ({ k, id: MARK[k].row.id || "", ts: MARK[k].row.ts || 0 })).sort((a, b) => a.ts - b.ts);
 function odFind(v) { v = String(v || "").trim(); if (!v) return null; const ex = ORD.find(o => o.id === v); if (ex) return ex; if (v.length >= 6) { const m = ORD.filter(o => o.id.endsWith(v)); if (m.length === 1) return m[0]; } return null; }
 function renderOrderan() {
+  { const el = $("od_auto"); if (el) { const c = odAutoCfg(), rows = odRows(), bad = rows.map(r => ({ r, o: odFind(r.id) })).filter(x => x.o && x.o.status === "Dibatalkan" && x.o.creason !== "Pengiriman paket gagal");
+    el.innerHTML = (ADMIN ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" id="od_aon" ${c.on ? "checked" : ""}> Otomatis tambah orderan dari Excel</label><span>mulai tanggal</span><input type="date" id="od_afr" value="${esc(c.from)}" style="width:auto"><span style="color:var(--mute)">(tidak termasuk batal &amp; belum dibayar; ID yang pernah dihapus tidak ditambah lagi)</span>${ODAUTOMSG ? `<b style="color:#0e7490">${esc(ODAUTOMSG)}</b>` : ""}</div>` : "") +
+      (bad.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px"><b>⚠ ${bad.length} orderan sudah dibatalkan</b> (bukan pengiriman gagal): ${bad.map(x => esc(String(x.r.id).slice(-8))).join(", ")} <button type="button" id="od_delbad" class="pbtn gh" style="color:#b91c1c">Hapus dari Orderan</button></div>` : ""); } }
   if (!$("od_tb")) return;
   const rows = odRows(); $("od_cnt").textContent = rows.length ? rows.length + " baris" : "";
   const ae = document.activeElement; if (ae && ae.closest && ae.closest("#od_tb") && ae.tagName === "INPUT") return;
@@ -1462,6 +1465,8 @@ function renderOrderan() {
       : `<td colspan="${ADMIN ? 8 : 7}" style="text-align:left;color:var(--mute)">${r.id ? '<span class="odn">ID tidak ditemukan di data Excel pesanan (unggah Excel pesanan terbaru)</span>' + (() => { const v = String(r.id).trim(), ks = [...FM.keys()].map(String), m = FM.has(v) ? v : (v.length >= 6 ? (ks.filter(x => x.endsWith(v)).length === 1 ? ks.find(x => x.endsWith(v)) : null) : null), e = m && FM.get(m); return e ? ` <b style="color:var(--ok)">&#10003; Ada di Excel keuangan: ${e.ref ? "pengembalian dana " : "cair "}${rpn(e.set)}</b>` : ""; })() : "Isi ID Orderan di kolom sebelah kiri"}</td>`;
     return `<tr><td>${i + 1}</td><td><input type="text" inputmode="numeric" value="${esc(r.id)}" data-od="${esc(r.k)}" placeholder="ketik ID orderan" class="${r.id && !o ? "nf" : ""}${(DC.get(DK(r)) || 0) > 1 ? " odup" : ""}">${(DC.get(DK(r)) || 0) > 1 ? `<div class="dpb">&#9888; ID double ${DC.get(DK(r))}x (baris ${DR.get(DK(r)).join(", ")})</div>` : ""}</td>${cells}<td><button type="button" class="pfx d" data-odd="${esc(r.k)}">Hapus</button></td></tr>`; }).join("") : `<tr><td colspan="11" style="padding:18px;color:var(--mute)">Belum ada baris. Tekan "+ Tambah baris".</td></tr>`) + `</tbody></table>`;
 }
+document.addEventListener("change", e => { if (e.target.id === "od_aon" || e.target.id === "od_afr") { MARK.od_auto = { cfg: { on: $("od_aon").checked, from: $("od_afr").value || "2026-12-01" } }; saveMarks(); renderAll(); } });
+document.addEventListener("click", e => { if (e.target.id !== "od_delbad") return; const ks = Object.keys(MARK).filter(k => k.startsWith("ord_") && MARK[k] && MARK[k].row && (() => { const o = odFind(MARK[k].row.id); return o && o.status === "Dibatalkan" && o.creason !== "Pengiriman paket gagal"; })()); if (!ks.length || !confirm("Hapus " + ks.length + " orderan batal dari menu Orderan?")) return; ks.forEach(k => { odxMark(MARK[k].row.id); MARK[k] = { row: null, del: 1 }; }); saveMarks(); renderAll(); });
 const odNew = n => { for (let i = 0; i < n; i++) MARK["ord_" + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5)] = { row: { id: "", ts: Date.now() + i } }; saveMarks(); renderOrderan(); };
 if ($("od_paste")) {
   $("od_paste").addEventListener("click", () => { $("od_pp").classList.toggle("hide"); $("od_ta").focus(); });
@@ -1477,14 +1482,14 @@ if ($("od_paste")) {
     const ks = Object.keys(MARK).filter(k => k.startsWith("ord_") && MARK[k] && MARK[k].row && hit(k));
     if (!ks.length) { $("od_pm").textContent = "Tidak ada ID yang cocok di tabel."; return; }
     if (!confirm("Hapus " + ks.length + " baris dari menu Orderan?")) return;
-    ks.forEach(k => { MARK[k] = { row: null, del: 1 }; });
+    ks.forEach(k => { odxMark(MARK[k].row.id); MARK[k] = { row: null, del: 1 }; });
     saveMarks(); renderOrderan(); renderRekap(); $("od_ta").value = ""; $("od_pm").textContent = ks.length + " baris dihapus.";
   });
 }
 if ($("od_add")) {
   $("od_add").addEventListener("click", () => odNew(1)); $("od_add5").addEventListener("click", () => odNew(5));
   $("od_tb").addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.od; if (!k || !MARK[k] || !MARK[k].row) return; MARK[k] = { row: { id: e.target.value.trim(), ts: MARK[k].row.ts } }; saveMarks(); e.target.blur(); renderOrderan(); });
-  $("od_tb").addEventListener("click", e => { const d = e.target.closest("[data-odd]"); if (d && confirm("Hapus baris ini?")) { MARK[d.dataset.odd] = { row: null, del: 1 }; saveMarks(); renderOrderan(); } });
+  $("od_tb").addEventListener("click", e => { const d = e.target.closest("[data-odd]"); if (d && confirm("Hapus baris ini?")) { { const m = MARK[d.dataset.odd]; if (m && m.row) odxMark(m.row.id); } MARK[d.dataset.odd] = { row: null, del: 1 }; saveMarks(); renderOrderan(); } });
 }
 
 /* ===== Menu Stok Barang: pembelian dikurangi orderan ===== */
@@ -1888,7 +1893,20 @@ document.addEventListener("click", e => {
   const d = e.target.closest("[data-oxd]"); if (d && confirm("Hapus catatan biaya ini?")) { MARK[d.dataset.oxd] = { opx: null, del: 1 }; saveMarks(); renderOx(); renderRekap(); renderResume(); }
 });
 
-function renderAll() { renderHead(); if (!$("v10").classList.contains("hide")) renderRekap(); if (!$("v11").classList.contains("hide")) renderGagal(); renderStok(); renderResume(); renderOrderan(); renderProduk(); renderDash(); renderList(); renderGroups(); renderKLogos(); renderImgs(); renderFin(); if (SHM && !$("v9").classList.contains("hide")) SHM.render(); if (SHEET) renderSheet(); }
+let MARKSREADY = false;
+const odxMark = id => { id = String(id || "").trim(); if (id) MARK["odx_" + id] = { odx: 1, t: Date.now() }; };
+const odAutoCfg = () => Object.assign({ on: true, from: "2026-12-01" }, (MARK.od_auto && MARK.od_auto.cfg) || {});
+function autoOrderan() {
+  if (!ADMIN || !SYNC || !MARKSREADY || !ORD.length) return 0; const c = odAutoCfg(); if (!c.on) return 0;
+  const t0 = new Date(c.from + "T00:00:00+07:00").getTime(), have = new Set(odRows().map(r => String(r.id).trim()).filter(Boolean)), seen = new Set(); let n = 0;
+  ORD.forEach(o => { const id = String(o.id); if (seen.has(id)) return; seen.add(id);
+    if ((o.created || 0) < t0 || o.status === "Dibatalkan" || o.status === "Belum dibayar" || o.sub === "Belum dibayar" || have.has(id) || MARK["odx_" + id]) return;
+    const k = "ord_a_" + id; if (MARK[k] && MARK[k].del) return; MARK[k] = { row: { id, ts: o.created || Date.now(), auto: 1 } }; have.add(id); n++; });
+  if (n) { saveMarks(); ODAUTOMSG = `✨ ${n} orderan baru otomatis ditambahkan dari Excel pesanan.`; }
+  return n;
+}
+let ODAUTOMSG = "";
+function renderAll() { try { autoOrderan(); } catch (e) { console.log("autoOrderan", e); } renderHead(); if (!$("v10").classList.contains("hide")) renderRekap(); if (!$("v11").classList.contains("hide")) renderGagal(); renderStok(); renderResume(); renderOrderan(); renderProduk(); renderDash(); renderList(); renderGroups(); renderKLogos(); renderImgs(); renderFin(); if (SHM && !$("v9").classList.contains("hide")) SHM.render(); if (SHEET) renderSheet(); }
 function show(n) {
   if (!ADMIN && n === 7) n = 1;
   for (let i = 1; i <= 11; i++) { $("v" + i).classList.toggle("hide", i !== n); $("t" + i).classList.toggle("on", i === n); }
@@ -2297,7 +2315,7 @@ async function initMarks() {
   SYNC = true; LAST = {}; DIRTY = new Set();
   let R = {}; try { const cur = await ghGet("marks.json"); if (cur) R = JSON.parse(cur.text) || {}; } catch (e) { setSync("Tidak bisa mengambil penandaan: " + (e.message || e), true); }
   Object.keys(MARK).forEach(id => { const m = MARK[id], r = R[id]; if (!r) { m.mt = m.mt || Date.now(); DIRTY.add(id); } else if ((m.mt || 0) > (r.mt || 0)) DIRTY.add(id); });
-  mergeRemote(R); renderAll();
+  mergeRemote(R); MARKSREADY = true; renderAll();
   if (DIRTY.size) flush(); else setSync("Tersinkron " + hhmm(), false);
   clearInterval(POLLT); POLLT = setInterval(poll, 45000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
