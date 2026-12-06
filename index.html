@@ -1526,6 +1526,7 @@ function renderStok() {
 }
 /* ===== Menu Pengantaran Gagal: otomatis dari Excel pesanan (Cancel Reason = Pengiriman paket gagal) ===== */
 var PGFS = "", PGQ = "";
+let PGRT = false, PGRTM = "";
 function renderGagal() {
   const el = $("pg_main"); if (!el) return;
   const ae = document.activeElement; if (ae && ae.closest && ae.closest("#pg_main") && ae.matches("textarea,input[type=text]")) return;
@@ -1545,6 +1546,10 @@ function renderGagal() {
   const chip = (k, l, n, on, attr) => `<button type="button" ${attr}="${esc(k)}" class="${on ? "on" : ""}">${esc(l)}${n != null ? " (" + n + ")" : ""}</button>`;
   el.innerHTML = `<div class="card"><div class="pft"><h3 style="margin:0">Pesanan Pengantaran Gagal</h3></div>
   <p class="pfn" style="margin:0 0 10px">Hanya ID yang ada di menu Orderan, disaring otomatis dari Excel pesanan TikTok (Cancel Reason "Pengiriman paket gagal"). Tidak perlu input manual. Status tindak lanjut dan keterangan tersinkron dengan kotak Pengiriman Paket Gagal di Dashboard. Barang dianggap masih di luar stok sampai ditandai <b>Diterima penjual</b>; setelah itu otomatis kembali ke stok (menu Stok Barang dan Resume).</p>
+  <details id="pg_rt" style="margin:0 0 10px;border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px"${PGRT ? " open" : ""}><summary style="cursor:pointer;font-weight:700">📦 Input paket retur diterima (tempel resi / Order ID)</summary>
+   <p class="pfn" style="margin:6px 0">Tempel nomor resi (mis. JY2384424629) atau Order ID, satu per baris atau dipisah spasi. Pesanan yang cocok langsung ditandai <b>Diterima penjual</b> dan barangnya kembali ke stok.</p>
+   <textarea id="pg_rtt" rows="4" style="width:100%;font-size:12px" placeholder="JY2384424629&#10;JY2347808807"></textarea>
+   <div class="pfb" style="margin-top:6px"><button type="button" id="pg_rtgo" class="pbtn">Tandai Diterima penjual</button><span id="pg_rtm" style="font-size:12px">${PGRTM}</span></div></details>
   <div class="fchips" style="margin-bottom:8px">${[["", "Semua"], ["none", "Belum ditandai"]].concat(FS.map(x => [x, x])).map(([k, l]) => chip(k, l, cnt[k], PGFS === k, "data-pgfs")).join("")}</div>
   <input type="search" id="pg_q" placeholder="Cari order ID, resi, produk, kota, kurir" aria-label="Cari pesanan gagal" value="${esc(PGQ)}" style="width:100%;margin-bottom:8px">
   <div class="cnt" style="margin:0 2px 8px">${fmt.format(list.length)} pesanan · ${fmt.format(pcs)} pcs · ${rp(val)}</div>
@@ -1552,6 +1557,14 @@ function renderGagal() {
   ${PL.length ? `<div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">Rekap per Produk</h3></div><div class="tw" style="max-height:420px"><table class="tb"><thead><tr><th>No</th><th>Produk</th><th>Pesanan</th><th>Jumlah (pcs)</th><th>Nilai</th></tr></thead><tbody>${PL.map((e, i) => `<tr><td>${i + 1}</td><td class="l" style="white-space:normal"><div class="pfc">${pfThumb(e.p, 32)}<span>${esc(e.p)}</span></div></td><td>${fmt.format(e.n)}</td><td>${fmt.format(e.q)}</td><td>${rp(e.v)}</td></tr>`).join("")}</tbody><tfoot><tr><td></td><td class="l">TOTAL</td><td>${fmt.format(PL.reduce((a, e) => a + e.n, 0))}</td><td>${fmt.format(pcs)}</td><td>${rp(val)}</td></tr></tfoot></table></div></div>` : ""}`;
 }
 document.addEventListener("click", e => { const f = e.target.closest("[data-pgfs]"); if (f) { PGFS = f.dataset.pgfs; renderGagal(); } });
+document.addEventListener("click", e => { if (!e.target.closest("#pg_rtgo")) return;
+  const toks = [...new Set(String(($("pg_rtt") || {}).value || "").toUpperCase().split(/[\s,;]+/).map(x => x.trim()).filter(x => x.length >= 8))]; if (!toks.length) return;
+  const G = ORD.filter(o => o.creason === "Pengiriman paket gagal"), ok = [], miss = [], already = [];
+  toks.forEach(t => { const o = G.find(x => x.id === t || String(x.track || "").toUpperCase() === t); if (!o) { miss.push(t); return; } const m = MARK[o.id] = MARK[o.id] || {}; if (m.fs === "Diterima penjual") { already.push(t); return; } m.fs = "Diterima penjual"; m.kt = Date.now(); ok.push(`${t} → ${o.items.map(r => (r.qty || 0) + "× " + skKey(r.name)).join(", ")}`); });
+  if (ok.length) saveMarks();
+  PGRT = true; PGRTM = `✅ ${ok.length} ditandai` + (already.length ? ` · ${already.length} sudah ditandai sebelumnya` : "") + (miss.length ? ` · ⚠ tidak ditemukan: ${miss.join(", ")}` : "");
+  try { renderAll(); } catch (x) {} renderGagal();
+});
 document.addEventListener("change", e => { const s = e.target.closest("select[data-pgset]"); if (!s) return; const m = MARK[s.dataset.pgset] = MARK[s.dataset.pgset] || {}; m.fs = s.value; m.kt = Date.now(); saveMarks(); renderGagal(); });
 document.addEventListener("input", e => { const t = e.target; if (t.matches && t.matches("textarea[data-pgkn]")) { const id = t.dataset.pgkn; MARK[id] = Object.assign(MARK[id] || {}, { kn: t.value, kt: Date.now() }); saveMarks(); return; } if (t.id === "pg_q") { PGQ = t.value; const pos = t.selectionStart; t.blur(); renderGagal(); const n = $("pg_q"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } });
 /* ===== Menu Resume (admin): ringkasan nilai dari pembelian sampai bank pusat ===== */
