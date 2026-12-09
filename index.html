@@ -1666,13 +1666,18 @@ function renderResume() {
     ${f && pend > 1000 ? `<div class="mmpend"><small>Sudah withdraw, harus ditransfer ke bank pusat</small><strong>${rpn(pend)}</strong><div class="mmleg"><span><i style="background:#22d3ee"></i>Sebagai modal <b>${rpn(pM)}</b></span><span><i style="background:#f472b6"></i>Sebagai margin <b>${rpn(pG)}</b></span></div><em>Withdraw ${rpn(R.wdId)} − sudah dicatat transfer ${rpn(R.trf)}.</em><div class="mmsplit"><button type="button" class="mmbtn mmb2" data-mmq="${Math.round(pM)}" data-mmc="Modal">Catat transfer modal ${rpn(pM)}</button><button type="button" class="mmbtn mmb2 mmbg" data-mmq="${Math.round(pG)}" data-mmc="Margin">Catat transfer margin ${rpn(pG)}</button></div></div>` : ""}
     <div class="mmcols">
       <div class="mmbox" style="--ac:#22d3ee"><h4><span>&#9679;</span>Modal<em>${rpn(R.modal)}</em></h4>
-        ${stk([["Sisa modal", R.sisaMurni, "#34d399"], ["Stok", R.stok, "#22d3ee"], ["Dikirim", R.kirim, "#818cf8"], ["Terkirim", R.kirimed, "#c084fc"], ["Cair di aplikasi", sM, "#fbbf24"]])}
+        ${stk([["Sisa modal", R.sisaMurni, "#34d399"], ["Stok", R.stok, "#22d3ee"], ["Dikirim", R.kirim, "#818cf8"], ["Terkirim", R.kirimed, "#c084fc"], ["Menunggu", R.pr.l[1], "#60a5fa"], ["Selesai", R.pr.s[1], "#a3e635"], ["Cair di aplikasi", sM, "#fbbf24"]])}
         ${r("Modal awal", R.modal, { c: "#e2e8f0", n: 1, h: ADMIN ? "ketuk untuk ubah" : "", a: ADMIN ? ' data-modal="1" style="cursor:pointer"' : "" })}
         ${r("Nilai stok barang", R.stok, { c: "#22d3ee", h: "sisa stok x harga beli", n: 1 })}
         ${r("Sedang dikirim", R.kirim, { c: "#818cf8", h: fmt.format(R.oKirim.length) + " orderan, harga modal", n: 1 })}
         ${r("Terkirim", R.kirimed, { c: "#c084fc", h: fmt.format(R.nKirimed) + " orderan, belum cair", n: 1 })}
+        ${R.pr.l[1] ? r("Menunggu dikirim / diambil", R.pr.l[1], { c: "#60a5fa", h: fmt.format(R.pr.l[0]) + " orderan, harga modal (sudah keluar dari stok)", n: 1 }) : ""}
+        ${R.pr.s[1] ? r("Selesai, belum cair", R.pr.s[1], { c: "#a3e635", h: fmt.format(R.pr.s[0]) + " orderan, harga modal", n: 1 }) : ""}
+        ${R.pr.r[1] ? r("Pengembalian dana", R.pr.r[1], { c: "#fb7185", h: fmt.format(R.pr.r[0]) + " orderan, harga modal", n: 1 }) : ""}
         ${r("Cair di aplikasi", sM, { c: "#fbbf24", h: "modal, belum di-withdraw" })}
+        ${f && pM > 1000 ? r("Sudah withdraw, belum ditransfer", pM, { c: "#f59e0b", h: "porsi modal" }) : ""}
         ${r("Sisa modal", R.sisaMurni, { c: "#34d399", t: 1, n: 1, h: "uang modal di bank pusat: modal − pembelian + modal kembali (" + rpn(mB) + ")" })}
+        ${(() => { const tt = R.stok + R.kirim + R.kirimed + R.pr.l[1] + R.pr.s[1] + R.pr.r[1] + sM + (f && pM > 1000 ? pM : 0) + R.sisaMurni, gp = tt - R.modal; return `<div class="mmr tt" style="margin-top:6px"><span><i class="mmd" style="background:#e2e8f0"></i>Total semua posisi modal<small>stok + proses kirim + cair + sisa modal</small></span><b>${rpn(tt)}</b></div><div class="mmr" style="${Math.abs(gp) < 1000 ? "color:#86efac" : "color:#fca5a5"}"><span>${Math.abs(gp) < 1000 ? "&#10003; Cocok dengan modal awal" : (gp < 0 ? "Kurang dari modal awal" : "Lebih dari modal awal")}<small>${Math.abs(gp) < 1000 ? "semua uang modal terlacak" : gp < 0 ? "kemungkinan: barang terjual di bawah harga modal, biaya (ongkir/kemasan/layanan) yang dibayar dari modal, atau pembelian/orderan yang belum tercatat" : "kemungkinan: ada uang masuk atau margin yang terhitung sebagai modal"}</small></span><b>${rpn(gp)}</b></div>`; })()}
         <button type="button" class="mmbtn mmb2" data-mmt="1">${MMT ? "Tutup catatan transfer &#9652;" : "+ Catat transfer ke bank pusat"}</button></div>
       <div class="mmbox" style="--ac:#f472b6"><h4><span>&#9679;</span>Margin<em>${f ? rpn(gC) : "-"}</em></h4>
         ${stk([["Sisa uang tarik", gU, "#34d399"], ["Biaya operasional", bo, "#fb923c"], ["Sisa margin", gS, "#f472b6"]])}
