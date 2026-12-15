@@ -1613,9 +1613,9 @@ function resumeData() {
     R.ordSel = R.ord.filter(r => ids.has(r[0])); R.cairId = R.ordSel.reduce((a, r) => a + r[1], 0); R.nOM = OM.length + R.nExtra; R.nMiss = OM.filter(o => !R.ord.some(r => r[0] === o.id)).length; }
   R.saldo = R.cair + R.adj - R.wd; R.trfB = trRecs().reduce((a, r) => a + (+r.n || 0), 0); R.mgCair = mgRecs().filter(r => r.src === "cair").reduce((a, r) => a + (+r.n || 0), 0); R.trf = R.trfB + R.mgCair; R.modal = MARK.rsm_modal && MARK.rsm_modal.v != null ? +MARK.rsm_modal.v : 15000000; R.sisaModal = R.modal - R.beli + R.trf;
   { const base = R.cair + R.adj, wr = base > 0 ? Math.min(1, Math.max(0, R.wd / base)) : 0, tr = R.wd > 0 ? Math.min(1, R.trf / R.wd) : 0; R.wr = wr; R.tr = tr; R.wdId = R.cairId * wr; R.saldoId = R.cairId - R.wdId; R.trfId = R.trf; R.selisih = R.wdId - R.trf; }
-  R.margCair = 0; R.nMC = 0; R.ordSel.forEach(r => { const o = odFind(r[0]); if (o) { R.margCair += (+r[1] || 0) - R.cost(o); R.nMC++; } });
+  R.margCair = 0; R.nMC = 0; { const G = new Map(); R.ordSel.forEach(r => G.set(String(r[0]), (G.get(String(r[0])) || 0) + (+r[1] || 0))); G.forEach((v, id) => { const o = odFind(id); if (o) { R.margCair += v - R.cost(o); R.nMC++; } }); }
   R.margBank = R.cairId > 0 ? R.margCair * Math.min(1, R.trf / R.cairId) : 0; R.sisaMurni = R.sisaModal - R.margBank;
-  R.modCair = 0; R.unk = 0; R.nUnk = 0; R.ordSel.forEach(r => { const o = odFind(r[0]); if (o) R.modCair += R.cost(o); else { R.unk += +r[1] || 0; R.nUnk++; } });
+  R.modCair = 0; R.unk = 0; R.nUnk = 0; { const G = new Map(); R.ordSel.forEach(r => G.set(String(r[0]), (G.get(String(r[0])) || 0) + (+r[1] || 0))); G.forEach((v, id) => { const o = odFind(id); if (o) R.modCair += R.cost(o); else { R.unk += v; R.nUnk++; } }); }
   return R;
 }
 function renderResume() {
@@ -1691,7 +1691,7 @@ function renderResume() {
         ${stk([["Sisa uang tarik", gU, "#34d399"], ["Biaya operasional", bo, "#fb923c"], ["Sisa margin", gS, "#f472b6"]])}
         ${r("Margin dari orderan cair", gC, { c: "#e2e8f0", h: R.nMC + " orderan di menu Orderan" })}
         ${r("Sudah ditarik", -mgT, { c: "#a78bfa", h: fmt.format(mgRecs().length) + " penarikan tercatat" })}
-        ${r("Sisa margin", gS, { c: "#f472b6", t: 1, h: "margin − penarikan (belum ditarik)" })}
+        ${r("Sisa margin", gS, { c: "#f472b6", t: 1, h: "margin − penarikan (belum ditarik)" })}${gS < -1 ? `<div class="pfn" style="margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(239,68,68,.15);color:#fecaca">⚠ Penarikan margin lebih besar dari margin yang terbaca. Biasanya karena Excel keuangan yang terbaca hanya periode <b>${esc((FIN && FIN.per) || "-")}</b>, sehingga pencairan bulan sebelumnya tidak terhitung. Unggah lagi Excel keuangan periode sebelumnya di menu Input Data, sekarang otomatis digabung.</div>` : ""}
         <div class="mmsub"><small>Dipakai dari margin yang sudah ditarik</small>
         ${r("Biaya operasional", -bo, { c: "#fb923c", h: fmt.format(oxRecs().filter(x => x.m >= "2026-11").length) + " catatan biaya sejak Nov 2026" })}
         ${r("Sisa uang tarik", gU, { c: "#34d399", t: 1, h: "ditarik − biaya operasional" })}</div>
@@ -2253,8 +2253,10 @@ $("fin").addEventListener("click", e => { const f = e.target.closest("[data-fsrc
 const finMsg = (m, bad) => { const el = $("finmsg"); if (!el) return; el.textContent = m; el.style.color = bad ? "var(--no)" : "var(--mute)"; };
 $("ffin").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return; finMsg("Membaca file...", false);
-  try { const nf = parseFin(XLSX.read(await f.arrayBuffer(), { type: "array" })); FIN = nf; try { localStorage.setItem("toko-fin", JSON.stringify(FIN)); } catch (er) {} lsFlag("toko-fin-d", true);
-    finMsg("Data keuangan dibaca (versi baca-excel-2): " + nf.dr.length + " baris detail, periode " + nf.per + ".", false); renderAll(); schedPush("fin");
+  try { let nf = parseFin(XLSX.read(await f.arrayBuffer(), { type: "array" })); const n0 = nf.dr.length; let add = 0;
+    if (FIN && FIN.dr && FIN.wr && JSON.stringify(FIN.dh) === JSON.stringify(nf.dh)) { const K = new Set(nf.dr.map(r => JSON.stringify(r))), KW = new Set(nf.wr.map(r => JSON.stringify(r))); const od = FIN.dr.filter(r => !K.has(JSON.stringify(r))), ow = FIN.wr.filter(r => !KW.has(JSON.stringify(r))); add = od.length; nf = Object.assign({}, nf, { dr: od.concat(nf.dr), wr: ow.concat(nf.wr), per: [...new Set(String((FIN.per || "") + " | " + (nf.per || "")).split(" | ").filter(Boolean))].join(" | "), wh: nf.wh.length ? nf.wh : FIN.wh }); }
+    FIN = nf; try { localStorage.setItem("toko-fin", JSON.stringify(FIN)); } catch (er) {} lsFlag("toko-fin-d", true);
+    finMsg("Data keuangan digabung: " + n0 + " baris dari file ini + " + add + " baris lama yang tidak ada di file ini = " + nf.dr.length + " baris. Periode: " + nf.per + ".", false); renderAll(); schedPush("fin");
   } catch (er) { finMsg("Gagal: " + (er.message || er), true); }
   e.target.value = "";
 });
