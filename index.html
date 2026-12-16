@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>window.BUILD="261217001628";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
+<script>window.BUILD="261217002001";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
 function chk(){if(document.hidden)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.BUILD="([^"]+)"/);if(m&&m[1]!==window.BUILD){var k="bld_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash);}}).catch(function(){});}
 window.addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",chk);setInterval(chk,300000);})();</script>
 
@@ -779,6 +779,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
 .oxbar,.oxr{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--cc) 8%,#fff);border-left:4px solid var(--cc)}.oxbar>div{flex:1}.oxbt{display:flex;justify-content:space-between;font-size:13px}.oxbar i{display:block;height:7px;border-radius:9px;background:#e2e8f0;margin:4px 0 2px;overflow:hidden}.oxbar u{display:block;height:100%;background:var(--cc);border-radius:9px}.oxbar small,.oxrt small{font-size:11px;color:#64748b}
 .oxbi{font-size:20px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#fff;flex:0 0 auto;box-shadow:0 2px 6px rgba(0,0,0,.06)}.oxl{display:grid;gap:6px}.oxrt{flex:1;display:flex;flex-direction:column;font-size:13px}.oxrv{color:var(--cc);white-space:nowrap}
 @media(max-width:560px){.khtabs{grid-template-columns:1fr}.khtab{flex-direction:row;align-items:center;gap:8px}.khtab small{margin-left:auto;white-space:nowrap}}
+#pf_tb thead th:nth-child(5),#pf_tb tr.pfrow td:nth-child(5){white-space:normal!important;overflow-wrap:anywhere;word-break:break-all;width:110px;min-width:96px;max-width:120px;font-size:12px;line-height:1.35}
 </style>
 </head>
 <body>
