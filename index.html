@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>window.BUILD="261218000809";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
+<script>window.BUILD="261218001313";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
 function chk(){if(document.hidden)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.BUILD="([^"]+)"/);if(m&&m[1]!==window.BUILD){var k="bld_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash);}}).catch(function(){});}
 window.addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",chk);setInterval(chk,300000);})();</script>
 
@@ -1476,7 +1476,7 @@ const odRows = () => Object.keys(MARK).filter(k => k.startsWith("ord_") && MARK[
 function odFind(v) { v = String(v || "").trim(); if (!v) return null; const ex = ORD.find(o => o.id === v); if (ex) return ex; if (v.length >= 6) { const m = ORD.filter(o => o.id.endsWith(v)); if (m.length === 1) return m[0]; } return null; }
 function renderOrderan() {
   { const el = $("od_auto"); if (el) { const c = odAutoCfg(), rows = odRows(), bad = rows.map(r => ({ r, o: odFind(r.id) })).filter(x => x.o && x.o.status === "Dibatalkan" && x.o.creason !== "Pengiriman paket gagal");
-    el.innerHTML = (ADMIN ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" id="od_aon" ${c.on ? "checked" : ""}> Otomatis tambah orderan dari Excel</label><span>mulai tanggal</span><input type="date" id="od_afr" value="${esc(c.from)}" style="width:auto"><span style="color:var(--mute)">(tidak termasuk batal &amp; belum dibayar; ID yang pernah dihapus tidak ditambah lagi)</span>${ODAUTOMSG ? `<b style="color:#0e7490">${esc(ODAUTOMSG)}</b>` : ""}</div>` : "") +
+    el.innerHTML = (ADMIN ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" id="od_aon" ${c.on ? "checked" : ""}> Otomatis tambah orderan dari Excel</label><span>mulai tanggal</span><input type="date" id="od_afr" value="${esc(c.from)}" style="width:auto"><span style="color:var(--mute)">(tidak termasuk batal &amp; belum dibayar; ID yang pernah dihapus tidak ditambah lagi)</span>${ODAUTOMSG ? `<b style="color:#0e7490">${esc(ODAUTOMSG)}</b>` : ""}</div>${(() => { const X = odSkipped(); return X.length ? `<div style="background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px"><b>⚠ ${X.length} orderan sejak ${esc(c.from)} tidak masuk karena pernah dihapus</b> <button type="button" class="pbtn" id="od_rst" style="margin-left:6px">↩ Kembalikan semua</button><details style="margin-top:4px"><summary style="cursor:pointer">Lihat daftar</summary>${X.map(o => `<div style="font-family:monospace;font-size:12px">${esc(o.id)} · ${esc((o.items && o.items[0] && o.items[0].name) || "")} · ${esc(o.status || "")} <button type="button" class="pfx" data-odrst="${esc(o.id)}">↩</button></div>`).join("")}</details></div>` : ""; })()}` : "") +
       (bad.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px"><b>⚠ ${bad.length} orderan sudah dibatalkan</b> (bukan pengiriman gagal): ${bad.map(x => esc(String(x.r.id).slice(-8))).join(", ")} <button type="button" id="od_delbad" class="pbtn gh" style="color:#b91c1c">Hapus dari Orderan</button></div>` : ""); } }
   if (!$("od_tb")) return;
   const rows = odRows(); $("od_cnt").textContent = rows.length ? rows.length + " baris" : "";
@@ -1974,11 +1974,18 @@ function missProds() {
   ORD.forEach(o => { if ((o.created || 0) < t0 || o.status === "Dibatalkan" || o.status === "Belum dibayar") return; (o.items || []).forEach(it => { const b = skBase(it.name); if (!b || K.has(b.toLowerCase())) return; const e = M.get(b) || { q: 0, n: 0 }; e.q += it.qty || 0; e.n++; M.set(b, e); }); });
   return [...M.entries()].sort((a, b) => b[1].q - a[1].q);
 }
+function odSkipped() {
+  if (!ADMIN || !ORD.length) return []; const c = odAutoCfg(), t0 = Date.parse(c.from + "T00:00:00Z"), have = new Set(odRows().map(r => String(r.id).trim())), seen = new Set(), L = [];
+  ORD.forEach(o => { const id = String(o.id); if (seen.has(id)) return; seen.add(id); if ((o.created || 0) < t0 || o.status === "Dibatalkan" || o.status === "Belum dibayar" || o.sub === "Belum dibayar" || have.has(id)) return; if ((MARK["odx_" + id] && MARK["odx_" + id].odx) || (MARK["ord_a_" + id] && MARK["ord_a_" + id].del)) L.push(o); });
+  return L;
+}
+function odRestore(ids) { ids.forEach(id => { if (MARK["odx_" + id]) MARK["odx_" + id] = { odx: null }; MARK["ord_a_" + id] = { row: { id, ts: Date.now(), auto: 1 } }; }); saveMarks(); renderAll(); }
+document.addEventListener("click", e => { if (e.target.closest("#od_rst")) { const X = odSkipped(); if (X.length && confirm("Kembalikan " + X.length + " orderan ke daftar Orderan?")) odRestore(X.map(o => String(o.id))); return; } const r = e.target.closest("[data-odrst]"); if (r) odRestore([r.dataset.odrst]); });
 function autoOrderan() {
   if (!ADMIN || !SYNC || !MARKSREADY || !ORD.length) return 0; const c = odAutoCfg(); if (!c.on) return 0;
-  const t0 = new Date(c.from + "T00:00:00+07:00").getTime(), have = new Set(odRows().map(r => String(r.id).trim()).filter(Boolean)), seen = new Set(); let n = 0;
+  const t0 = Date.parse(c.from + "T00:00:00Z"), have = new Set(odRows().map(r => String(r.id).trim()).filter(Boolean)), seen = new Set(); let n = 0;
   ORD.forEach(o => { const id = String(o.id); if (seen.has(id)) return; seen.add(id);
-    if ((o.created || 0) < t0 || o.status === "Dibatalkan" || o.status === "Belum dibayar" || o.sub === "Belum dibayar" || have.has(id) || MARK["odx_" + id]) return;
+    if ((o.created || 0) < t0 || o.status === "Dibatalkan" || o.status === "Belum dibayar" || o.sub === "Belum dibayar" || have.has(id) || (MARK["odx_" + id] && MARK["odx_" + id].odx)) return;
     const k = "ord_a_" + id; if (MARK[k] && MARK[k].del) return; MARK[k] = { row: { id, ts: o.created || Date.now(), auto: 1 } }; have.add(id); n++; });
   if (n) { saveMarks(); ODAUTOMSG = `✨ ${n} orderan baru otomatis ditambahkan dari Excel pesanan.`; }
   return n;
