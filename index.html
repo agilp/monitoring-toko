@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>window.BUILD="261217234034";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
+<script>window.BUILD="261217234642";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
 function chk(){if(document.hidden)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.BUILD="([^"]+)"/);if(m&&m[1]!==window.BUILD){var k="bld_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash);}}).catch(function(){});}
 window.addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",chk);setInterval(chk,300000);})();</script>
 
@@ -2297,17 +2297,17 @@ $("ffin").addEventListener("change", async e => {
 function isWd(r) { return /^(withdrawal|penarikan)/i.test(String(r[0] || "")); }
 function wrKey(r) { return  String(r[0]) + "|" + (r[1] && r[1] !== "/" ? r[1] : JSON.stringify(r)); }
 function finMerge(a, b) {
-  const same = JSON.stringify(a.dh) === JSON.stringify(b.dh), K = new Set(b.dr.map(r => JSON.stringify(r)));
-  const dr = same ? a.dr.filter(r => !K.has(JSON.stringify(r))).concat(b.dr) : (b.dr.length >= a.dr.length ? b.dr : a.dr);
+  const ah = a.dh || [], bh = b.dh || [], map = bh.map(h => ah.indexOf(h)), conv = r => JSON.stringify(ah) === JSON.stringify(bh) ? r : map.map(i => i >= 0 ? r[i] : "");
+  const dk = r => String(r[0]) + "|" + String(r[1]), D = new Map(); (a.dr || []).forEach(r => { const c = conv(r); D.set(dk(c), c); }); (b.dr || []).forEach(r => D.set(dk(r), r));
   const W = new Map(); (a.wr || []).forEach(r => W.set(wrKey(r), r)); (b.wr || []).forEach(r => W.set(wrKey(r), r));
   const per = [...new Set(String((a.per || "") + " | " + (b.per || "")).split(" | ").filter(Boolean))].join(" | ");
-  return Object.assign({}, same || b.dr.length >= a.dr.length ? b : a, { dr, wr: [...W.values()], per, wh: (b.wh && b.wh.length) ? b.wh : a.wh });
+  return Object.assign({}, b, { dh: bh.length ? bh : ah, dr: [...D.values()], wr: [...W.values()], per, wh: (b.wh && b.wh.length) ? b.wh : a.wh });
 }
 $("finrec").addEventListener("click", async () => {
   if (!SYNC || !GH) { finMsg("Masuk mode admin dulu.", true); return; } finMsg("Mencari riwayat data keuangan di GitHub...", false);
   try { const hd = { Authorization: "Bearer " + GH.tk, Accept: "application/vnd.github+json" };
     const r = await fetch("https://api.github.com/repos/" + GH.repo + "/commits?path=fin.enc&per_page=60&sha=" + encodeURIComponent(GH.br), { headers: hd, cache: "no-store" }); if (!r.ok) throw new Error("GitHub " + r.status);
-    const cs = await r.json(); let acc = FIN && FIN.dr ? FIN : null, n = 0;
+    const cs = await r.json(); let acc = FIN && FIN.dr ? finMerge({ dh: FIN.dh, dr: [], wr: [] }, FIN) : null, n = 0;
     for (const c of cs) { try { const d = await ghGet("fin.enc", Object.assign({}, GH, { br: c.sha })); if (!d) continue; const p = (await decryptPkg(d.text, PW)).d; if (!p || !p.dr) continue; acc = acc ? finMerge(p, acc) : p; n++; finMsg("Membaca versi " + n + " dari " + cs.length + "...", false); } catch (e) {} }
     if (!acc) { finMsg("Tidak ada riwayat yang bisa dipulihkan.", true); return; }
     FIN = acc; try { localStorage.setItem("toko-fin", JSON.stringify(FIN)); } catch (er) {} lsFlag("toko-fin-d", true);
