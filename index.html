@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>window.BUILD="261217234642";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
+<script>window.BUILD="261218000047";(function(){var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
 function chk(){if(document.hidden)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.BUILD="([^"]+)"/);if(m&&m[1]!==window.BUILD){var k="bld_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?v="+m[1]+location.hash);}}).catch(function(){});}
 window.addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",chk);setInterval(chk,300000);})();</script>
 
@@ -815,7 +815,7 @@ td.nw{white-space:nowrap!important;word-break:normal!important;overflow-wrap:nor
   <div class="dash" id="sgrp"></div>
  </div>
  <div id="v3" class="hide"><div class="sec">Orderan</div><div class="card"><div class="pft"><h3 style="margin:0">Daftar Orderan <em id="od_cnt" style="font-style:normal;font-size:12px;color:var(--mute);font-weight:600"></em></h3><div><button type="button" id="od_add" class="pbtn">+ Tambah baris</button> <button type="button" id="od_paste" class="pbtn">Tempel / hapus banyak ID</button> <button type="button" id="od_add5" class="pbtn gh">+ 5 baris</button></div></div><p class="pfn" style="margin:0 0 10px">Isi kolom ID Orderan (boleh 8 digit terakhir saja), kolom lainnya terisi otomatis dari data Excel. Baris tersimpan dan tersinkron ke tim.</p><div id="od_auto"></div><div class="tw" style="max-height:none"><div id="od_pp" class="hide" style="margin:10px 0"><textarea id="od_ta" rows="6" placeholder="Tempel ID orderan, satu per baris (atau dipisah spasi/koma)" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:10px;font:13px monospace"></textarea><div style="margin-top:6px"><button type="button" id="od_pok" class="pbtn">Masukkan ke tabel</button> <button type="button" id="od_pdel" class="pbtn gh" style="color:var(--no)">Hapus ID ini dari tabel</button> <span id="od_pm" style="font-size:12px;color:var(--mute)"></span></div></div><div id="od_tb"></div></div></div></div>
- <div id="v4" class="hide"><div class="sec">Stok Barang</div><div class="card"><div class="pft"><h3 style="margin:0">Sisa Stok per Produk</h3></div><p class="pfn" style="margin:0 0 10px">Sisa stok = jumlah pembelian dikurangi jumlah orderan yang diisi di menu Orderan (pesanan dibatalkan tidak dihitung). Rata-rata beli = total nilai pembelian dibagi total jumlah beli. Rata-rata jual = pendapatan akhir (jumlah penyelesaian pembayaran dari Excel keuangan, sesuai ID orderan) dibagi jumlah barang yang sudah masuk laporan keuangan. Margin dihitung dari pesanan yang sudah masuk laporan keuangan; kolom ini terisi hanya untuk admin.</p><div class="tw" style="max-height:none"><div id="sk_tb"></div></div></div><div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">🗂️ Galeri Stok</h3><input type="search" id="sk_gq" placeholder="Cari produk…" style="max-width:220px"></div><div id="sk_gf" class="pfak"></div><div id="sk_gr" class="skg"></div></div></div>
+ <div id="v4" class="hide"><div class="sec">Stok Barang</div><div class="card"><div class="pft"><h3 style="margin:0">Sisa Stok per Produk</h3></div><p class="pfn" style="margin:0 0 10px">Sisa stok = jumlah pembelian dikurangi jumlah orderan yang diisi di menu Orderan (pesanan dibatalkan tidak dihitung). Rata-rata beli = total nilai pembelian dibagi total jumlah beli. Rata-rata jual = pendapatan akhir (jumlah penyelesaian pembayaran dari Excel keuangan, sesuai ID orderan) dibagi jumlah barang yang sudah masuk laporan keuangan. Margin dihitung dari pesanan yang sudah masuk laporan keuangan; kolom ini terisi hanya untuk admin.</p><div class="tw" style="max-height:none"><div id="sk_tb"></div></div></div><div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">🔗 Samakan Judul Penjualan dengan Produk</h3></div><div id="sk_als"></div></div><div class="card" style="margin-top:12px"><div class="pft"><h3 style="margin:0">🗂️ Galeri Stok</h3><input type="search" id="sk_gq" placeholder="Cari produk…" style="max-width:220px"></div><div id="sk_gf" class="pfak"></div><div id="sk_gr" class="skg"></div></div></div>
  <div id="v5" class="hide"><div class="sec">Pembelian</div>
  <div class="card prf"><h3 id="pfh">Tambah Catatan Produk</h3>
   <div class="pfg">
@@ -1521,7 +1521,26 @@ if ($("od_add")) {
 }
 
 /* ===== Menu Stok Barang: pembelian dikurangi orderan ===== */
-const skKey = n => String(n || "").split(/\s+-\s+|,|\s\|\s/)[0].trim();
+const skBase = n => String(n || "").split(/\s+-\s+|,|\s\|\s/)[0].trim();
+let ALS = new Map(), ALX = new Map(), ALSIG = "";
+const alsQ = it => (it.qty || 0) * (ALX.get(skBase(it.name)) || 1);
+function alsSync() { const ks = Object.keys(MARK).filter(k => k.startsWith("als_") && MARK[k] && MARK[k].als), sg = ks.map(k => k + MARK[k].als.t + MARK[k].als.x).join("|"); if (sg === ALSIG) return; ALSIG = sg; ALS = new Map(ks.map(k => [MARK[k].als.f, MARK[k].als.t])); ALX = new Map(ks.map(k => [MARK[k].als.f, +MARK[k].als.x || 1])); }
+const skKey = n => { const b = skBase(n); return ALS.get(b) || b; };
+const alsTok = s => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 1);
+function alsGuess(t, L) { const a = new Set(alsTok(t)); let best = "", bs = 0; L.forEach(p => { const b = alsTok(p); let sc = 0; b.forEach((w, i) => { if (a.has(w)) sc += i < 2 ? 3 : 1; }); sc = sc / Math.sqrt(b.length + 1); if (sc > bs) { bs = sc; best = p; } }); return bs > 1 ? best : ""; }
+const alsIsi = t => { const m = String(t).match(/isi\s*(\d+)/i); return m && +m[1] > 1 ? +m[1] : 1; };
+function renderAls() {
+  const el = $("sk_als"); if (!el) return; alsSync();
+  const PP = [...new Set([...pfRecs().filter(r => r.p).map(r => r.p), ...pfXProds()])].sort((a, b) => a.localeCompare(b, "id")), PS = new Set(PP);
+  const U = new Map(), SEEN = new Set(), OML = []; odRows().forEach(r => { const o = odFind(r.id); if (o && !SEEN.has(o.id)) { SEEN.add(o.id); OML.push(o); } }); OML.forEach(o => { if (o.status === "Dibatalkan" && !gagalOut(o)) return; (o.items || []).forEach(it => { const b = skBase(it.name); if (!b || ALS.has(b) || PS.has(b)) return; const e = U.get(b) || { q: 0, n: 0 }; e.q += it.qty || 0; e.n++; U.set(b, e); }); });
+  const UL = [...U.entries()].sort((a, b) => b[1].q - a[1].q), AK = Object.keys(MARK).filter(k => k.startsWith("als_") && MARK[k] && MARK[k].als);
+  const opt = g => `<option value="">— pilih produk pembelian —</option>${PP.map(p => `<option ${p === g ? "selected" : ""}>${esc(p)}</option>`).join("")}`;
+  el.innerHTML = `<p class="pfn" style="margin:0 0 8px">Judul di orderan TikTok yang <b>tidak ada</b> di daftar produk pembelian, jadi stoknya tidak terpotong. Pilih produk pembelian yang sama lalu tekan Samakan. Tebakan otomatis sudah dipilihkan, cek dulu sebelum simpan.</p>
+  ${UL.length ? `<div class="tw"><table class="tb"><thead><tr><th>Judul di orderan</th><th>Terjual</th><th>Samakan dengan</th><th>1 pcs orderan =</th><th></th></tr></thead><tbody>${UL.map(([b, e]) => { const gs = alsGuess(b, PP); return `<tr><td class="l">${esc(b)}</td><td>${fmt.format(e.q)} pcs<br><small>${e.n} orderan</small></td><td><select data-alsel="${esc(b)}" style="max-width:320px">${opt(gs)}</select></td><td><input type="number" min="0.01" step="any" data-alsx="${esc(b)}" value="${+(alsIsi(b) / (gs ? alsIsi(gs) : 1)).toFixed(2)}" style="width:70px"> pcs</td><td><button type="button" class="pbtn" data-alsgo="${esc(b)}">Samakan</button></td></tr>`; }).join("")}</tbody></table></div>` : '<div class="empty">✅ Semua judul orderan sudah cocok dengan produk pembelian.</div>'}
+  ${AK.length ? `<b style="display:block;margin:12px 0 4px;font-size:13px">Sudah disamakan (${AK.length})</b><div class="tw"><table class="tb"><tbody>${AK.map(k => `<tr><td class="l">${esc(MARK[k].als.f)}</td><td>→</td><td class="l"><b>${esc(MARK[k].als.t)}</b>${(+MARK[k].als.x || 1) !== 1 ? ` <small>(1 pcs = ${MARK[k].als.x} pcs)</small>` : ""}</td><td><button type="button" class="pfx d" data-alsdel="${k}">Hapus</button></td></tr>`).join("")}</tbody></table></div>` : ""}`;
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-alsgo]"); if (g) { const f = g.dataset.alsgo, sel = [...document.querySelectorAll("[data-alsel]")].find(x => x.dataset.alsel === f), t = sel && sel.value; if (!t) { alert("Pilih produk pembelian dulu."); return; } const xi = [...document.querySelectorAll("[data-alsx]")].find(x => x.dataset.alsx === f), x = xi && +xi.value > 0 ? +xi.value : 1; MARK["als_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = { als: { f, t, x } }; saveMarks(); alsSync(); renderAll(); return; }
+  const d = e.target.closest("[data-alsdel]"); if (d && confirm("Hapus penyamaan judul ini?")) { MARK[d.dataset.alsdel] = { als: null }; saveMarks(); alsSync(); renderAll(); } });
 var SKM = 0;
 let SKGL = [], SKGF = "";
 function renderSkGal() {
@@ -1540,9 +1559,9 @@ function renderStok() {
   const seen = new Set(), OM = []; odRows().forEach(r => { const o = odFind(r.id); if (o && !seen.has(o.id)) { seen.add(o.id); OM.push(o); } });
   const FN = new Map(); if (ADMIN && FIN && FIN.dr) finRows().forEach(f => FN.set(f.id, (FN.get(f.id) || 0) + (+f.net || 0)));
   const PG = n => { const k = skKey(n); if (!k) return null; let e = P.get(k); if (!e) { e = { p: k, bq: 0, bn: 0, oq: 0, os: 0, fq: 0 }; P.set(k, e); } return e; };
-  OM.forEach(o => { if (gagalOut(o)) { (o.items || []).forEach(it => { const e = PG(it.name); if (e) e.oq += it.qty || 0; }); return; } if (o.status === "Dibatalkan") return; const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(o.id);
-    its.forEach(it => { const e = PG(it.name); if (!e) return; e.oq += it.qty || 0;
-      if (fin !== undefined) { e.fq += it.qty || 0; e.os += tot ? fin * (it.sales || 0) / tot : fin / its.length; } }); });
+  OM.forEach(o => { if (gagalOut(o)) { (o.items || []).forEach(it => { const e = PG(it.name); if (e) e.oq += alsQ(it); }); return; } if (o.status === "Dibatalkan") return; const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(o.id);
+    its.forEach(it => { const e = PG(it.name); if (!e) return; e.oq += alsQ(it);
+      if (fin !== undefined) { e.fq += alsQ(it); e.os += tot ? fin * (it.sales || 0) / tot : fin / its.length; } }); });
   const azK = t => String(t || "").normalize("NFKD").replace(/[^0-9A-Za-z]+/g, " ").trim().toLowerCase();
   const L = [...P.values()].sort((a, b) => azK(a.p).localeCompare(azK(b.p), "id", { numeric: true, sensitivity: "base" }) || a.p.localeCompare(b.p, "id"));
   if (!L.length) { el.innerHTML = '<div class="empty">Belum ada data orderan atau pembelian.</div>'; return; }
@@ -1573,7 +1592,7 @@ function renderGagal() {
   let list = PGFS ? all.filter(o => fsOf(o) === PGFS) : all;
   if (q) list = list.filter(o => (o.id + " " + (o.track || "") + " " + (o.courier || "") + " " + (o.city || "") + " " + o.items.map(r => r.name).join(" ")).toLowerCase().includes(q));
   const pcs = list.reduce((a, o) => a + (o.qty || 0), 0), val = list.reduce((a, o) => a + (o.sales || 0), 0);
-  const P = new Map(); list.forEach(o => o.items.forEach(r => { const k = skKey(r.name); const e = P.get(k) || { p: k, q: 0, n: 0, v: 0 }; e.q += r.qty || 0; e.n++; e.v += r.sales || 0; P.set(k, e); }));
+  const P = new Map(); list.forEach(o => o.items.forEach(r => { const k = skKey(r.name); const e = P.get(k) || { p: k, q: 0, n: 0, v: 0 }; e.q += alsQ(r); e.n++; e.v += r.sales || 0; P.set(k, e); }));
   const PL = [...P.values()].sort((a, b) => b.q - a.q || a.p.localeCompare(b.p, "id"));
   const fd = t => t ? new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
   const chip = (k, l, n, on, attr) => `<button type="button" ${attr}="${esc(k)}" class="${on ? "on" : ""}">${esc(l)}${n != null ? " (" + n + ")" : ""}</button>`;
@@ -1609,7 +1628,7 @@ const rsThumbs = names => { const u = [...new Set(names)].slice(0, 5); return u.
 function resumeData() {
   const P = new Map(); pfRecs().forEach(r => { if (!r.p || r.s === "Dibatalkan") return; const e = P.get(r.p) || { bq: 0, bn: 0, oq: 0 }; e.bq += +r.q || 0; e.bn += +r.n || 0; P.set(r.p, e); });
   const seen = new Set(), OM = []; odRows().forEach(r => { const o = odFind(r.id); if (o && !seen.has(o.id)) { seen.add(o.id); OM.push(o); } });
-  OM.forEach(o => { if (o.status === "Dibatalkan" && !gagalOut(o)) return; (o.items || []).forEach(it => { const e = P.get(skKey(it.name)); if (e) e.oq += it.qty || 0; }); });
+  OM.forEach(o => { if (o.status === "Dibatalkan" && !gagalOut(o)) return; (o.items || []).forEach(it => { const e = P.get(skKey(it.name)); if (e) e.oq += alsQ(it); }); });
   let beli = 0, stok = 0; const stl = []; P.forEach((e, p) => { beli += e.bn; const sisa = e.bq - e.oq, nv = sisa > 0 && e.bq ? sisa * e.bn / e.bq : 0; stok += nv; stl.push({ p, bq: e.bq, oq: e.oq, sisa, nv }); });
   const val = o => o.amount || o.sales || 0, live = OM.filter(o => o.status !== "Dibatalkan");
   const sum = f => live.filter(f).reduce((a, o) => a + val(o), 0), cnt = f => live.filter(f).length;
@@ -1622,7 +1641,7 @@ function resumeData() {
   R.ratio = 0.985; R.ratio7 = 0.807; R.rsku = {}; R.refd = []; const CM = new Map(); R.ord.forEach(r => { const k = String(r[0]); CM.set(k, (CM.get(k) || 0) + (+r[1] || 0)); });
   if (R.src === "fin") { const fr = finRows().filter(f => f.id); let fs = 0, ps = 0; fr.forEach(f => { if (f.jt === "Pesanan" && f.net !== 0 && f.pay > 0) { fs += f.net; ps += f.pay; } }); if (ps > 0) R.ratio = fs / ps; { let f7 = 0, b7 = 0; const sk = {}; fr.forEach(f => { if (f.jt === "Pesanan" && f.net > 0 && f.sub > 0) { f7 += f.net; b7 += f.sub; const m = /^\s*(\d+)\s*\*\s*\d+\s*;?\s*$/.exec(f.dp); if (m) { const e = sk[m[1]] || (sk[m[1]] = [0, 0, 0]); e[0] += f.net; e[1] += f.sub; e[2]++; } } }); if (b7 > 0) R.ratio7 = f7 / b7; R.rsku = {}; Object.keys(sk).forEach(k => { if (sk[k][2] >= 3) R.rsku[k] = sk[k][0] / sk[k][1]; }); } R.refd = fr.filter(f => f.net === 0 && f.ref !== 0).map(f => String(f.id)); }
   else if (R.src === "shared") { const d = MARK.rsm_s.d; if (d.ratio) R.ratio = d.ratio; if (d.ratio7) R.ratio7 = d.ratio7; R.rsku = d.rsku || {}; R.refd = d.refd || []; }
-  const RF = new Set(R.refd), EM = o => MARK["est_" + o.id] && MARK["est_" + o.id].v != null ? +MARK["est_" + o.id].v : null, cost = o => (o.items || []).reduce((a, it) => { const e = P.get(skKey(it.name)); return a + (e && e.bq ? (it.qty || 0) * e.bn / e.bq : 0); }, 0), nv = o => CM.has(String(o.id)) ? CM.get(String(o.id)) : Math.round(cost(o)); R.cost = cost; R.nv = nv; R.nvKind = o => CM.has(String(o.id)) ? "f" : RF.has(String(o.id)) ? "r" : "p";
+  const RF = new Set(R.refd), EM = o => MARK["est_" + o.id] && MARK["est_" + o.id].v != null ? +MARK["est_" + o.id].v : null, cost = o => (o.items || []).reduce((a, it) => { const e = P.get(skKey(it.name)); return a + (e && e.bq ? alsQ(it) * e.bn / e.bq : 0); }, 0), nv = o => CM.has(String(o.id)) ? CM.get(String(o.id)) : Math.round(cost(o)); R.cost = cost; R.nv = nv; R.nvKind = o => CM.has(String(o.id)) ? "f" : RF.has(String(o.id)) ? "r" : "p";
   R.pr = { k: [0, 0], t: [0, 0], s: [0, 0], l: [0, 0], r: [0, 0], c: [0, 0] }; R.prL = { k: [], t: [], s: [], l: [], r: [], c: [] }; live.forEach(o => { const id = String(o.id), c = cost(o); let g; if (CM.has(id)) g = "c"; else if (RF.has(id)) g = "r"; else if (o.sub === "Sedang transit") g = "k"; else if (o.sub === "Terkirim" && o.status !== "Selesai") g = "t"; else if (o.status === "Selesai") g = "s"; else g = "l"; R.pr[g][0]++; R.pr[g][1] += c; R.prL[g].push(o); });
   R.nTerCair = 0; if (R.src) { const cs = new Set(R.ord.map(r => String(r[0]))), all = R.oTerkirim; R.oTerkirim = all.filter(o => !cs.has(String(o.id)) && !RF.has(String(o.id))); R.nTerCair = all.length - R.oTerkirim.length; R.nKirimed = R.oTerkirim.length; R.kirimed = R.oTerkirim.reduce((x, o) => x + nv(o), 0); R.kirim = R.oKirim.reduce((x, o) => x + nv(o), 0); R.selesai = R.oSelesai.reduce((x, o) => x + nv(o), 0); }
   if (R.src === "fin" && ADMIN) { renderStok(); R.margin = SKM; } else R.margin = (MARK.rsm_s && MARK.rsm_s.d && MARK.rsm_s.d.margin) || 0;
@@ -1907,7 +1926,7 @@ function renderRekap() {
   if (!live.length) { el.innerHTML = '<div class="card"><p style="margin:0;color:var(--mute)">Belum ada orderan di menu Orderan sejak Nov 2026.</p></div>'; return; }
   const mk = o => { const d = new Date(o.created); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); };
   const P = new Map(); pfRecs().forEach(r => { if (!r.p || r.s === "Dibatalkan") return; const e = P.get(r.p) || { bq: 0, bn: 0 }; e.bq += +r.q || 0; e.bn += +r.n || 0; P.set(r.p, e); });
-  const hpp = it => { const e = P.get(skKey(it.name)); return e && e.bq ? (it.qty || 0) * e.bn / e.bq : 0; };
+  const hpp = it => { const e = P.get(skKey(it.name)); return e && e.bq ? alsQ(it) * e.bn / e.bq : 0; };
   const R = resumeData(), M = new Map(), nop = new Set();
   live.forEach(o => { const k = mk(o), m = M.get(k) || { n: 0, q: 0, s: 0, h: 0, f: 0, p: 0, nf: 0, pr: new Map(), pq: new Map() }; const cs = R.cost(o), nv0 = R.nv(o), isF = R.nvKind(o) === "f"; m.h += cs; if (isF) { m.f += nv0; m.nf++; } else m.p += nv0; const va = o.amount || o.sales || 0; m.n++; m.s += va; const ts = o.items.reduce((a, i) => a + (i.sales || 0), 0), tq = o.items.reduce((a, i) => a + (i.qty || 0), 0) || 1; o.items.forEach(it => { m.q += it.qty; const pk = skKey(it.name) || "-"; m.pq.set(pk, (m.pq.get(pk) || 0) + (it.qty || 0)); m.pr.set(pk, (m.pr.get(pk) || 0) + va * (ts ? (it.sales || 0) / ts : (it.qty || 0) / tq)); if (!P.has(skKey(it.name))) nop.add(skKey(it.name)); }); M.set(k, m); });
   const ox = oxRecs().filter(r => r.m >= "2026-11"); const OX = new Map(); ox.forEach(r => OX.set(r.m, (OX.get(r.m) || 0) + (+r.n || 0)));
@@ -1964,7 +1983,7 @@ function pbData() {
   const FN = new Map(); if (FIN && FIN.dr) try { finRows().forEach(f => FN.set(String(f.id), (FN.get(String(f.id)) || 0) + (+f.net || 0))); } catch (x) {}
   const seen = new Set(); odRows().forEach(r => { const o = odFind(r.id); if (!o || seen.has(o.id)) return; seen.add(o.id); if (o.status === "Dibatalkan" && !gagalOut(o)) return;
     const its = o.items || [], tot = its.reduce((a, it) => a + (it.sales || 0), 0), fin = FN.get(String(o.id));
-    its.forEach(it => { const k = skKey(it.name); if (!k) return; const e = G(k); e.oq += it.qty || 0; const cv = fin === undefined ? null : (tot ? fin * (it.sales || 0) / tot : fin / its.length); e.O.push({ id: o.id, d: o.created, st: o.sub || o.status, q: it.qty || 0, cv, g: gagalOut(o) }); }); });
+    its.forEach(it => { const k = skKey(it.name); if (!k) return; const e = G(k); e.oq += alsQ(it); const cv = fin === undefined ? null : (tot ? fin * (it.sales || 0) / tot : fin / its.length); e.O.push({ id: o.id, d: o.created, st: o.sub || o.status, q: it.qty || 0, cv, g: gagalOut(o) }); }); });
   return [...P.values()].map(e => { e.avgB = e.bq ? e.bn / e.bq : 0; e.on = 0; e.cq = 0; e.cn = 0; e.O.forEach(o => { o.n = o.cv !== null ? o.cv : o.q * e.avgB; o.c = o.cv !== null; e.on += o.n; if (o.c) { e.cq += o.q; e.cn += o.n; } }); e.sisa = e.bq - e.oq; e.avgJ = e.oq ? e.on / e.oq : 0; e.mg = e.bq ? e.on - e.oq * e.avgB : (e.cq === e.oq && e.oq ? null : null); e.mp = e.mg !== null && e.on ? e.mg / e.on * 100 : null; e.kurQ = Math.max(0, -e.sisa); e.kurN = e.kurQ * e.avgB; e.kurJ = e.kurQ * e.avgJ; return e; })
     .sort((a, b) => az(a.p).localeCompare(az(b.p), "id", { numeric: true, sensitivity: "base" }));
 }
@@ -1984,7 +2003,7 @@ function renderPB() {
 }
 document.addEventListener("click", e => { const f = e.target.closest("[data-pbf]"); if (f) { PBF = f.dataset.pbf; renderPB(); return; } const r = e.target.closest("tr[data-pbk]"); if (r) { const k = r.dataset.pbk; PBOPEN.has(k) ? PBOPEN.delete(k) : PBOPEN.add(k); renderPB(); } });
 document.addEventListener("input", e => { if (e.target && e.target.id === "pb_q") renderPB(); });
-function renderAll() { try { autoOrderan(); } catch (e) { console.log("autoOrderan", e); } renderHead(); if (!$("v10").classList.contains("hide")) renderRekap(); if (!$("v11").classList.contains("hide")) renderGagal(); if (!$("v12").classList.contains("hide")) renderPB(); renderStok(); renderResume(); renderOrderan(); renderProduk(); renderDash(); renderList(); renderGroups(); renderKLogos(); renderImgs(); renderFin(); if (SHM && !$("v9").classList.contains("hide")) SHM.render(); if (SHEET) renderSheet(); }
+function renderAll() { try { autoOrderan(); } catch (e) { console.log("autoOrderan", e); } alsSync(); renderHead(); if (!$("v10").classList.contains("hide")) renderRekap(); if (!$("v11").classList.contains("hide")) renderGagal(); if (!$("v12").classList.contains("hide")) renderPB(); renderStok(); try { renderAls(); } catch (e) { console.log("als", e); } renderResume(); renderOrderan(); renderProduk(); renderDash(); renderList(); renderGroups(); renderKLogos(); renderImgs(); renderFin(); if (SHM && !$("v9").classList.contains("hide")) SHM.render(); if (SHEET) renderSheet(); }
 function show(n) {
   if (!ADMIN && n === 7) n = 1;
   for (let i = 1; i <= 12; i++) { $("v" + i).classList.toggle("hide", i !== n); $("t" + i).classList.toggle("on", i === n); }
