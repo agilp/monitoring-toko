@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>window.BUILD="261219211000";(function(){try{var A=/admin/i.test(location.hash)||/[?&]admin/i.test(location.search);if(A)sessionStorage.setItem("adm","1");else if(sessionStorage.getItem("adm")==="1"&&!/[?&]tim\b/i.test(location.search)){var s2=location.search?location.search+"&admin":"?admin";history.replaceState(null,"",location.pathname+s2+location.hash);}}catch(e){}var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
+<script>window.BUILD="261220003908";(function(){try{var A=/admin/i.test(location.hash)||/[?&]admin/i.test(location.search);if(A)sessionStorage.setItem("adm","1");else if(sessionStorage.getItem("adm")==="1"&&!/[?&]tim\b/i.test(location.search)){var s2=location.search?location.search+"&admin":"?admin";history.replaceState(null,"",location.pathname+s2+location.hash);}}catch(e){}var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
 function chk(){if(document.hidden)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.BUILD="([^"]+)"/);if(m&&m[1]!==window.BUILD){var k="bld_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}var q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q.toString().replace(/=(?=&|$)/g,"")+location.hash);}}).catch(function(){});}
 window.addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",chk);setInterval(chk,300000);})();</script>
 
@@ -2340,7 +2340,8 @@ function isWd(r) { return /^(withdrawal|penarikan)/i.test(String(r[0] || "")); }
 function wrKey(r) { return  String(r[0]) + "|" + (r[1] && r[1] !== "/" ? r[1] : JSON.stringify(r)); }
 function finMerge(a, b) {
   const ah = a.dh || [], bh = b.dh || [], map = bh.map(h => ah.indexOf(h)), conv = r => JSON.stringify(ah) === JSON.stringify(bh) ? r : map.map(i => i >= 0 ? r[i] : "");
-  const dk = r => String(r[0]) + "|" + String(r[1]), D = new Map(); (a.dr || []).forEach(r => { const c = conv(r); D.set(dk(c), c); }); (b.dr || []).forEach(r => D.set(dk(r), r));
+  const D = new Map(), put = rs => { const C = new Map(); rs.forEach(r => { const k0 = String(r[0]) + "|" + String(r[1]) + "|" + num(r[5]), n = C.get(k0) || 0; C.set(k0, n + 1); D.set(k0 + "|" + n, r); }); };
+  put((a.dr || []).map(conv)); put(b.dr || []);
   const W = new Map(); (a.wr || []).forEach(r => W.set(wrKey(r), r)); (b.wr || []).forEach(r => W.set(wrKey(r), r));
   const per = [...new Set(String((a.per || "") + " | " + (b.per || "")).split(" | ").filter(Boolean))].join(" | ");
   return Object.assign({}, b, { dh: bh.length ? bh : ah, dr: [...D.values()], wr: [...W.values()], per, wh: (b.wh && b.wh.length) ? b.wh : a.wh });
