@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>window.BUILD="261220162150";(function(){try{var A=/admin/i.test(location.hash)||/[?&]admin/i.test(location.search);if(A)sessionStorage.setItem("adm","1");else if(sessionStorage.getItem("adm")==="1"&&!/[?&]tim\b/i.test(location.search)){var s2=location.search?location.search+"&admin":"?admin";history.replaceState(null,"",location.pathname+s2+location.hash);}}catch(e){}var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
+<script>window.BUILD="261220162300";(function(){try{var A=/admin/i.test(location.hash)||/[?&]admin/i.test(location.search);if(A)sessionStorage.setItem("adm","1");else if(sessionStorage.getItem("adm")==="1"&&!/[?&]tim\b/i.test(location.search)){var s2=location.search?location.search+"&admin":"?admin";history.replaceState(null,"",location.pathname+s2+location.hash);}}catch(e){}var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
 function chk(){if(document.hidden)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.BUILD="([^"]+)"/);if(m&&m[1]!==window.BUILD){var k="bld_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}var q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q.toString().replace(/=(?=&|$)/g,"")+location.hash);}}).catch(function(){});}
 window.addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",chk);setInterval(chk,300000);})();</script>
 
@@ -806,7 +806,7 @@ body:not(.adm) #v6 .ixw{display:none}
 
 /* ===== Tema: Mutiara (putih elegan) & Grafit (gelap elegan) ===== */
 body[data-tm="mutiara"][data-th]:not(.sales){--on:#5b6478;--hd1:#1c2b4a;--thb:#f1ece2;--a1:#1c2b4a;--a2:#b08d57;--a3:#d4af37;background:radial-gradient(1200px 600px at 100% 0%,#efe7d6 0,transparent 60%),linear-gradient(180deg,#faf8f4 0,#f3f0ea 100%) fixed}
-body[data-tm="mutiara"] .top{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e7e0d2;box-shadow:0 6px 24px -12px rgba(28,43,74,.25)}
+body[data-tm="mutiara"] .top{background:#fffdf9;border-bottom:1px solid #e7e0d2;box-shadow:0 6px 24px -12px rgba(28,43,74,.25)}
 body[data-tm="mutiara"] .top .brand{background:linear-gradient(90deg,#1c2b4a 0%,#2d4373 55%,#b08d57 100%);-webkit-background-clip:text;background-clip:text;filter:none}
 body[data-tm="mutiara"] .top .brand small{-webkit-text-fill-color:#8a7f6a;color:#8a7f6a}
 body[data-tm="mutiara"] .top .logos{box-shadow:0 4px 14px -6px rgba(28,43,74,.25);border:1px solid #ece6da}
