@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>window.BUILD="261224202232";(function(){try{var A=/admin/i.test(location.hash)||/[?&]admin/i.test(location.search);if(A)sessionStorage.setItem("adm","1");else if(sessionStorage.getItem("adm")==="1"&&!/[?&]tim\b/i.test(location.search)){var s2=location.search?location.search+"&admin":"?admin";history.replaceState(null,"",location.pathname+s2+location.hash);}}catch(e){}var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
+<script>window.BUILD="261227010148";(function(){try{var A=/admin/i.test(location.hash)||/[?&]admin/i.test(location.search);if(A)sessionStorage.setItem("adm","1");else if(sessionStorage.getItem("adm")==="1"&&!/[?&]tim\b/i.test(location.search)){var s2=location.search?location.search+"&admin":"?admin";history.replaceState(null,"",location.pathname+s2+location.hash);}}catch(e){}var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}
 function chk(){if(document.hidden)return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.BUILD="([^"]+)"/);if(m&&m[1]!==window.BUILD){var k="bld_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}var q=new URLSearchParams(location.search);q.set("v",m[1]);location.replace(location.pathname+"?"+q.toString().replace(/=(?=&|$)/g,"")+location.hash);}}).catch(function(){});}
 window.addEventListener("load",function(){setTimeout(chk,1500)});document.addEventListener("visibilitychange",chk);setInterval(chk,300000);})();</script>
 
@@ -2537,6 +2537,10 @@ async function pushAux(k) {
     throw new Error("bentrok, coba lagi");
   } catch (e) { auxMsg(k, "Gagal menyimpan ke GitHub: " + (e.message || e) + ". Dicoba lagi otomatis.", true); AT[k] = setTimeout(() => pushAux(k), 20000); }
 }
+async function imgAdd() { if (!ADMIN || !GH || !PW) return;
+  try { const d = await ghGet("imgadd.json"); if (!d) return; const a = JSON.parse(d.text || "{}"), ks = Object.keys(a); if (!ks.length) return;
+    let n = 0; ks.forEach(k => { if (!IMG[k] && /^data:image\//.test(a[k])) { IMG[k] = a[k]; n++; } }); if (n) saveImg();
+    await ghPut("imgadd.json", "{}", d.sha, "gambar produk ditambahkan"); } catch (e) {} }
 async function pullAux() {
   try { const d = await ghGet("img.enc");
     if (ADMIN && lsHas("toko-img-d")) schedPush("img");
@@ -2544,6 +2548,7 @@ async function pullAux() {
   if (ADMIN) { try { const d = await ghGet("fin.enc");
     if (lsHas("toko-fin-d")) schedPush("fin");
     else if (d) { FIN = (await decryptPkg(d.text, PW)).d || null; try { FIN ? localStorage.setItem("toko-fin", JSON.stringify(FIN)) : localStorage.removeItem("toko-fin"); } catch (e) {} } } catch (e) {} }
+  if (ADMIN) await imgAdd();
   try { const d = await ghGet("shp.enc");
     if (ADMIN && lsHas("toko-shp-d")) schedPush("shp");
     else if (d) SHM.set((await decryptPkg(d.text, PW)).d || null); } catch (e) {}
